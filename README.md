@@ -16,16 +16,18 @@ Sellora adalah aplikasi Android native yang dirancang khusus untuk pelaku UMKM y
 
 | Minggu | Progres | Status |
 | --- | --- | --- |
-| Week 1 | Inisialisasi project, konfigurasi Gradle, tema Material 3 kustom, komponen UI reusabel, navigasi utama, serta kerangka layar aplikasi. | Selesai |
-| Week 2 | Integrasi jaringan Retrofit, autentikasi JWT login/register, interceptor & authenticator refresh token otomatis, TokenStore DataStore, serta layar Profil. | Selesai |
+| Week 1 - Pertemuan 1 (01 Des 2026 - 07 Des 2026) | Inisialisasi project, konfigurasi Gradle, tema Material 3 kustom, komponen UI reusable, navigasi utama, serta kerangka layar aplikasi. | Selesai |
+| Week 2 - Pertemuan 2 (08 Des 2026 - 14 Des 2026) | Integrasi jaringan Retrofit, autentikasi JWT login/register, interceptor & authenticator refresh token otomatis, TokenStore DataStore, serta layar Profil. | Selesai |
+| Week 3 - Pertemuan 3 (15 Des 2026 - 21 Des 2026) | Implementasi fitur CRUDS Kategori lengkap beserta validasi unik nama, search, dan konfirmasi hapus. Form validasi maksimal 50 karakter, server menolak jika masih dipakai produk. (`401a93f`, `401a93f`) | Selesai |
+| Week 4 - Pertemuan 4 (22 Des 2026 - 28 Des 2026) | Implementasi fitur CRUDS Produk lengkap beserta pagination, filter kategori, dan Photo Picker. Daftar 20 per halaman infinite scroll, validasi harga > 0 dan stok >= 0, unggah foto setelah simpan produk. (`d518612`, `d518612`) | Selesai |
 
 ## Status Fitur Aplikasi
 
 | Fitur | Status |
 | --- | --- |
 | Login dan Register | Tampilan dan API |
-| Kategori | Belum |
-| Produk | Belum |
+| Kategori | Selesai |
+| Produk | Selesai |
 | Sesi Live | Belum |
 | Pesanan | Belum |
 | Staf | Belum |
