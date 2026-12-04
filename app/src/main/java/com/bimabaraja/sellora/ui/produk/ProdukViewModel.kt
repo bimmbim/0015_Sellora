@@ -1,14 +1,20 @@
 package com.bimabaraja.sellora.ui.produk
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import androidx.lifecycle.viewmodel.viewModelScope
+import com.bimabaraja.sellora.SelloraApplication
 import com.bimabaraja.sellora.data.remote.dto.ProdukDto
 import com.bimabaraja.sellora.data.repository.ProdukRepository
 import com.bimabaraja.sellora.util.Resource
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class ProdukUiState(
@@ -18,6 +24,7 @@ data class ProdukUiState(
     val isEmpty: Boolean = false,
     val searchQuery: String = "",
     val kategoriFilter: Int? = null,
+    val isFormVisible: Boolean = false,
     val form: ProdukFormState = ProdukFormState(),
     val message: String? = null
 )
@@ -33,7 +40,7 @@ data class ProdukFormState(
     val kategoriError: String? = null,
     val hargaError: String? = null,
     val stokError: String? = null,
-    val deskripsiError: String? = null,
+    val errorMessage: String? = null,
     val isSaving: Boolean = false
 )
 
@@ -46,24 +53,27 @@ class ProdukViewModel(
 
     private var searchJob: Job? = null
 
-    initViewModelScope { init { fetchProduk() } }
+    init {
+        fetchProduk()
+    }
 
     fun openCreateForm() {
-        _uiState.update {
-            it.copy(isFormVisible = true, form = ProdukFormState())
-        }
+        _uiState.update { it.copy(isFormVisible = true, form = ProdukFormState()) }
     }
 
     fun openEditForm(produk: ProdukDto) {
         _uiState.update {
-            it.copy(isFormVisible = true, form = ProdukFormState(
-                id = produk.id,
-                nama = produk.nama,
-                kategoriId = produk.kategoriId,
-                harga = produk.harga,
-                stok = produk.stok,
-                deskripsi = produk.deskripsi ?: ""
-            ))
+            it.copy(
+                isFormVisible = true,
+                form = ProdukFormState(
+                    id = produk.id,
+                    nama = produk.nama,
+                    kategoriId = produk.kategoriId,
+                    harga = produk.harga,
+                    stok = produk.stok,
+                    deskripsi = produk.deskripsi ?: ""
+                )
+            )
         }
     }
 
@@ -88,13 +98,14 @@ class ProdukViewModel(
     }
 
     fun onDeskripsiChange(deskripsi: String) {
-        _uiState.update { it.copy(form = it.form.copy(deskripsi = deskripsi, deskripsiError = null)) }
+        _uiState.update { it.copy(form = it.form.copy(deskripsi = deskripsi)) }
     }
 
     fun onSave() {
         val form = _uiState.value.form
         when {
             form.nama.isBlank() -> _uiState.update { it.copy(form = it.form.copy(namaError = "Nama produk wajib diisi")) }
+            form.nama.length > 100 -> _uiState.update { it.copy(form = it.form.copy(namaError = "Nama produk maksimal 100 karakter")) }
             form.kategoriId == 0 -> _uiState.update { it.copy(form = it.form.copy(kategoriError = "Kategori wajib dipilih")) }
             form.harga <= 0 -> _uiState.update { it.copy(form = it.form.copy(hargaError = "Harga harus lebih dari 0")) }
             form.stok < 0 -> _uiState.update { it.copy(form = it.form.copy(stokError = "Stok tidak boleh negatif")) }
@@ -106,22 +117,22 @@ class ProdukViewModel(
         _uiState.update { it.copy(form = it.form.copy(isSaving = true, errorMessage = null)) }
         viewModelScope.launch {
             val nama = form.nama.trim()
-            val kategoriId = form.kategoriId
-            val harga = form.harga
-            val stok = form.stok
             val deskripsi = form.deskripsi.trim().ifEmpty { null }
-            val foto = null // Foto akan diunggah setelah disimpan, path disesuaikan oleh server
-
             val result = if (form.id == null) {
-                produkRepository.create(nama, kategoriId, harga, stok, deskripsi, null)
+                produkRepository.create(nama, form.kategoriId, form.harga, form.stok, deskripsi, null)
             } else {
-                produkRepository.update(form.id, nama, kategoriId, harga, stok, deskripsi, null)
+                produkRepository.update(form.id, nama, form.kategoriId, form.harga, form.stok, deskripsi, null)
             }
-
             _uiState.update { it.copy(form = it.form.copy(isSaving = false)) }
             when (result) {
                 is Resource.Success -> {
-                    _uiState.update { it.copy(isFormVisible = false, form = ProdukFormState(), message = if (form.id == null) "Produk berhasil ditambahkan" else "Produk berhasil diubah") }
+                    _uiState.update {
+                        it.copy(
+                            isFormVisible = false,
+                            form = ProdukFormState(),
+                            message = if (form.id == null) "Produk berhasil ditambahkan" else "Produk berhasil diubah"
+                        )
+                    }
                     fetchProduk()
                 }
                 is Resource.Error -> _uiState.update { it.copy(form = it.form.copy(errorMessage = result.message)) }
@@ -139,32 +150,31 @@ class ProdukViewModel(
         }
     }
 
-    fun fetchProduk(search: String? = null) {
+    fun fetchProduk(search: String? = _uiState.value.searchQuery) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-            val result = produkRepository.getAll(search = search)
+            val result = produkRepository.getAll(search = search, kategoriId = _uiState.value.kategoriFilter)
             when (result) {
-                is Resource.Success -> _uiState.update { it.copy(
-                    items = result.data?.items ?: emptyList(),
-                    isLoading = false,
-                    isEmpty = (result.data?.items?.isEmpty() ?: true)
-                )}
+                is Resource.Success -> {
+                    val items = result.data?.items ?: emptyList()
+                    _uiState.update { it.copy(items = items, isLoading = false, isEmpty = items.isEmpty()) }
+                }
                 is Resource.Error -> _uiState.update { it.copy(isLoading = false, errorMessage = result.message, isEmpty = false) }
                 is Resource.Loading -> _uiState.update { it.copy(isLoading = false) }
             }
         }
     }
 
-    fun fetchProdukByKategori(kategoriId: Int, search: String? = null) {
+    fun fetchProdukByKategori(kategoriId: Int, search: String? = _uiState.value.searchQuery) {
+        _uiState.update { it.copy(kategoriFilter = kategoriId) }
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, errorMessage = null, kategoriFilter = kategoriId) }
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
             val result = produkRepository.getAll(search = search, kategoriId = kategoriId)
             when (result) {
-                is Resource.Success -> _uiState.update { it.copy(
-                    items = result.data?.items ?: emptyList(),
-                    isLoading = false,
-                    isEmpty = (result.data?.items?.isEmpty() ?: true)
-                )}
+                is Resource.Success -> {
+                    val items = result.data?.items ?: emptyList()
+                    _uiState.update { it.copy(items = items, isLoading = false, isEmpty = items.isEmpty()) }
+                }
                 is Resource.Error -> _uiState.update { it.copy(isLoading = false, errorMessage = result.message, isEmpty = false) }
                 is Resource.Loading -> _uiState.update { it.copy(isLoading = false) }
             }
@@ -174,10 +184,10 @@ class ProdukViewModel(
     fun deleteProduk(produk: ProdukDto) {
         viewModelScope.launch {
             when (val result = produkRepository.delete(produk.id)) {
-                is Resource.Success -> _uiState.update { it.copy(
-                    items = it.items.filterNot { it.id == produk.id },
-                    message = "Produk berhasil dihapus"
-                )}
+                is Resource.Success -> _uiState.update { state ->
+                    val sisa = state.items.filterNot { it.id == produk.id }
+                    state.copy(items = sisa, isEmpty = sisa.isEmpty(), message = "Produk berhasil dihapus")
+                }
                 is Resource.Error -> _uiState.update { it.copy(message = result.message) }
                 is Resource.Loading -> {}
             }
