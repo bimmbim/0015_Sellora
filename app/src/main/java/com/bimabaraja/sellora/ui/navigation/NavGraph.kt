@@ -16,6 +16,7 @@ import com.bimabaraja.sellora.ui.auth.AuthViewModel
 import com.bimabaraja.sellora.ui.auth.LoginScreen
 import com.bimabaraja.sellora.ui.auth.RegisterScreen
 import com.bimabaraja.sellora.ui.components.LoadingState
+import com.bimabaraja.sellora.ui.kategori.KategoriScreen
 import com.bimabaraja.sellora.ui.pesanan.PesananScreen
 import com.bimabaraja.sellora.ui.produk.ProdukScreen
 import com.bimabaraja.sellora.ui.profil.ProfilScreen
@@ -131,10 +132,15 @@ fun NavGraph(
                     RekapScreen()
                 }
 
+                composable(Screen.Kategori.route) {
+                    KategoriScreen()
+                }
+
                 composable(Screen.Profil.route) {
                     ProfilScreen(
                         currentUser = authUiState.currentUser,
                         userRole = userRole,
+                        onNavigateToKategori = { navController.navigate(Screen.Kategori.route) },
                         onLogoutClick = {
                             authViewModel.logout()
                         }

@@ -32,6 +32,7 @@ sealed class Screen(val route: String, val title: String = "", val icon: ImageVe
     data object Profil : Screen("profil", "Profil", Icons.Default.Person)
 
     // Sub-screens (Kelola)
+    data object Kategori : Screen("kategori")
     data object Staf : Screen("staf")
     data object FileRekap : Screen("file_rekap")
     data object FileRekapDetail : Screen("file_rekap_detail/{fileName}") {

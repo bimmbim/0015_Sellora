@@ -6,6 +6,8 @@ import com.bimabaraja.sellora.data.remote.AuthInterceptor
 import com.bimabaraja.sellora.data.remote.ApiService
 import com.bimabaraja.sellora.data.remote.TokenAuthenticator
 import com.bimabaraja.sellora.data.repository.AuthRepository
+import com.bimabaraja.sellora.data.repository.KategoriRepository
+import com.bimabaraja.sellora.data.repository.ProdukRepository
 import com.bimabaraja.sellora.util.Constants
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -17,6 +19,8 @@ interface AppContainer {
     val tokenStore: TokenStore
     val apiService: ApiService
     val authRepository: AuthRepository
+    val kategoriRepository: KategoriRepository
+    val produkRepository: ProdukRepository
 }
 
 class DefaultAppContainer(private val context: Context) : AppContainer {
@@ -63,5 +67,13 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
 
     override val authRepository: AuthRepository by lazy {
         AuthRepository(apiService, tokenStore)
+    }
+
+    override val kategoriRepository: KategoriRepository by lazy {
+        KategoriRepository(apiService)
+    }
+
+    override val produkRepository: ProdukRepository by lazy {
+        ProdukRepository(apiService)
     }
 }

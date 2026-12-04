@@ -11,6 +11,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForwardIos
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Logout
+import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.*
@@ -32,6 +33,7 @@ import com.bimabaraja.sellora.ui.navigation.UserRole
 fun ProfilScreen(
     currentUser: UserDto? = null,
     userRole: UserRole = UserRole.OWNER,
+    onNavigateToKategori: () -> Unit = {},
     onNavigateToStaf: () -> Unit = {},
     onNavigateToFileRekap: () -> Unit = {},
     onLogoutClick: () -> Unit = {}
@@ -133,6 +135,13 @@ fun ProfilScreen(
                             subtitle = "Tambah dan kelola akun karyawan",
                             icon = Icons.Default.People,
                             onClick = onNavigateToStaf
+                        )
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        ProfilMenuItem(
+                            title = "Kategori",
+                            subtitle = "Kelola daftar kategori",
+                            icon = Icons.Default.Category,
+                            onClick = onNavigateToKategori
                         )
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         ProfilMenuItem(
