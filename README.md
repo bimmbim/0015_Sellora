@@ -20,6 +20,8 @@ Sellora adalah aplikasi Android native yang dirancang khusus untuk pelaku UMKM y
 | Week 2 - Pertemuan 2 (08 Des 2026 - 14 Des 2026) | Integrasi jaringan Retrofit, autentikasi JWT login/register, interceptor & authenticator refresh token otomatis, TokenStore DataStore, serta layar Profil. | Selesai |
 | Week 3 - Pertemuan 3 (15 Des 2026 - 21 Des 2026) | Implementasi fitur CRUDS Kategori lengkap beserta validasi unik nama, search, dan konfirmasi hapus. Form validasi maksimal 50 karakter, server menolak jika masih dipakai produk. (`401a93f`, `401a93f`) | Selesai |
 | Week 4 - Pertemuan 4 (22 Des 2026 - 28 Des 2026) | Implementasi fitur CRUDS Produk lengkap beserta pagination, filter kategori, dan Photo Picker. Daftar 20 per halaman infinite scroll, validasi harga > 0 dan stok >= 0, unggah foto setelah simpan produk. (`d518612`, `d518612`) | Selesai |
+| Week 5 - Pertemuan 5 (29 Des 2026 - 04 Jan 2027) | Implementasi fitur CRUDS Sesi Live lengkap dengan validasi tanggal/jam, filter platform & status, serta layar detail. (`commit berikutnya`) | Selesai |
+| Week 6 - Pertemuan 6 (05 Jan 2027 - 11 Jan 2027) | Implementasi fitur CRUDS Pesanan lengkap dengan validasi stok, aksi cepat status pembayaran & pesanan, pagination, filter, dan ekspor. (`commit berikutnya`) | Selesai |
 
 ## Status Fitur Aplikasi
 
@@ -28,8 +30,8 @@ Sellora adalah aplikasi Android native yang dirancang khusus untuk pelaku UMKM y
 | Login dan Register | Tampilan dan API |
 | Kategori | Selesai |
 | Produk | Selesai |
-| Sesi Live | Belum |
-| Pesanan | Belum |
+| Sesi Live | Selesai |
+| Pesanan | Selesai |
 | Staf | Belum |
 | Rekap omzet | Belum |
 | File lokal (foto dan ekspor CSV) | Belum |
