@@ -7,7 +7,9 @@ import com.bimabaraja.sellora.data.remote.ApiService
 import com.bimabaraja.sellora.data.remote.TokenAuthenticator
 import com.bimabaraja.sellora.data.repository.AuthRepository
 import com.bimabaraja.sellora.data.repository.KategoriRepository
+import com.bimabaraja.sellora.data.repository.PesananRepository
 import com.bimabaraja.sellora.data.repository.ProdukRepository
+import com.bimabaraja.sellora.data.repository.SesiLiveRepository
 import com.bimabaraja.sellora.util.Constants
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -21,6 +23,8 @@ interface AppContainer {
     val authRepository: AuthRepository
     val kategoriRepository: KategoriRepository
     val produkRepository: ProdukRepository
+    val sesiLiveRepository: SesiLiveRepository
+    val pesananRepository: PesananRepository
 }
 
 class DefaultAppContainer(private val context: Context) : AppContainer {
@@ -75,5 +79,13 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
 
     override val produkRepository: ProdukRepository by lazy {
         ProdukRepository(apiService)
+    }
+
+    override val sesiLiveRepository: SesiLiveRepository by lazy {
+        SesiLiveRepository(apiService)
+    }
+
+    override val pesananRepository: PesananRepository by lazy {
+        PesananRepository(apiService)
     }
 }

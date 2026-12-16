@@ -5,6 +5,7 @@ import com.google.gson.annotations.SerializedName
 data class PesananDto(
     @SerializedName("id") val id: Int,
     @SerializedName("sesi_live_id") val sesiLiveId: Int,
+    @SerializedName("sesi_judul") val sesiJudul: String? = null,
     @SerializedName("produk_id") val produkId: Int,
     @SerializedName("produk_nama") val produkNama: String,
     @SerializedName("nama_pembeli") val namaPembeli: String,
