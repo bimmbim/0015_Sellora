@@ -121,11 +121,11 @@ fun NavGraph(
                 }
 
                 composable(Screen.SesiLive.route) {
-                    SesiLiveScreen()
+                    SesiLiveScreen(userRole = userRole.value)
                 }
 
                 composable(Screen.Pesanan.route) {
-                    PesananScreen()
+                    PesananScreen(userRole = userRole.value)
                 }
 
                 composable(Screen.Rekap.route) {
