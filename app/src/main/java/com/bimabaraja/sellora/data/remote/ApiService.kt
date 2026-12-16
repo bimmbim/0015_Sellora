@@ -55,6 +55,9 @@ interface ApiService {
     @DELETE("produk/{id}")
     suspend fun deleteProduk(@Path("id") id: Int): Response<ApiResponse<Unit>>
 
+    @GET("produk/{id}")
+    suspend fun getProdukById(@Path("id") id: Int): Response<ApiResponse<ProdukDto>>
+
     // Sesi Live
     @GET("sesi-live")
     suspend fun getSesiLive(
@@ -75,6 +78,9 @@ interface ApiService {
     @DELETE("sesi-live/{id}")
     suspend fun deleteSesiLive(@Path("id") id: Int): Response<ApiResponse<Unit>>
 
+    @GET("sesi-live/{id}")
+    suspend fun getSesiLiveById(@Path("id") id: Int): Response<ApiResponse<SesiLiveDto>>
+
     // Pesanan
     @GET("pesanan")
     suspend fun getPesanan(
@@ -92,7 +98,7 @@ interface ApiService {
     @PUT("pesanan/{id}")
     suspend fun updatePesanan(
         @Path("id") id: Int,
-        @Body request: PesananRequest
+        @Body request: PesananUpdateRequest
     ): Response<ApiResponse<PesananDto>>
 
     @DELETE("pesanan/{id}")
@@ -106,7 +112,7 @@ interface ApiService {
     suspend fun createStaf(@Body request: StafRequest): Response<ApiResponse<StafDto>>
 
     @PUT("staf/{id}")
-    suspend fun updateStaf(@Path("id") id: Int, @Body request: StafRequest): Response<ApiResponse<StafDto>>
+    suspend fun updateStaf(@Path("id") id: Int, @Body request: StafUpdateRequest): Response<ApiResponse<StafDto>>
 
     @DELETE("staf/{id}")
     suspend fun deleteStaf(@Path("id") id: Int): Response<ApiResponse<Unit>>
@@ -116,10 +122,10 @@ interface ApiService {
     suspend fun getRekapRingkasan(): Response<ApiResponse<RekapDto>>
 
     @GET("rekap/sesi")
-    suspend fun getRekapSesi(@Query("sesi_id") sesiId: Int? = null): Response<ApiResponse<List<SesiLiveDto>>>
+    suspend fun getRekapSesi(): Response<ApiResponse<List<RekapSesiDto>>>
 
     @GET("rekap/produk-terlaris")
-    suspend fun getRekapProdukTelaris(): Response<ApiResponse<List<ProdukDto>>>
+    suspend fun getRekapProdukTelaris(): Response<ApiResponse<List<ProdukTerlarisDto>>>
 
     // File
     @POST("file/rekap")
