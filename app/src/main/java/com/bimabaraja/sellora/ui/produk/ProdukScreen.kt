@@ -26,6 +26,7 @@ fun ProdukScreen(
     onNavigateToForm: (Int?) -> Unit = {},
     onNavigateToDetail: (Int) -> Unit = {}
 ) {
+    val navController = rememberNavController()
     val viewModel: ProdukViewModel = viewModel(factory = ProdukViewModel.Factory)
     val state by viewModel.uiState.collectAsState()
     var produkToDelete by remember { mutableStateOf<ProdukDto?>(null) }
@@ -110,7 +111,14 @@ fun ProdukScreen(
                                 produk = produk,
                                 userRole = userRole,
                                 onEdit = { viewModel.openEditForm(produk) },
-                                onDelete = { produkToDelete = produk }
+                                onDelete = { produkToDelete = produk },
+                                onNavigateToDetail = { detailId ->
+                                    navController.navigate("produk_detail/${detailId}") {
+                                        popUpTo("produk") { inclusive = true }
+                                        launchSingleTop = true
+                                        restoreState = true
+                                    }
+                                }
                             )
                         }
                     }
@@ -125,13 +133,68 @@ private fun ProdukCard(
     produk: ProdukDto,
     userRole: String,
     onEdit: () -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    onNavigateToDetail: (Int) -> Unit
 ) {
-    Card(shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth().clickable(onClick = onEdit)) {
+    // Nike: card datar, tanpa shadow, elevation 0 - "chrome minimal"
+    var ripple by remember { mutableStateOf(false) }
+    Card(
+        shape = RoundedCornerShape(0.dp),      // Nike: rounded.none = 0px
+        elevation = 0.dp,                        // Nike: tanpa shadow
+        modifier = Modifier.fillMaxWidth().clickable(
+            onClick = {
+                ripple = true
+                onNavigateToDetail(produk.id)
+            },
+            indication = rememberRippleIndication(
+                defaultColor = MaterialTheme.colorScheme.primary,
+                pressedColor = MaterialTheme.colorScheme.primaryContainer
+            )
+        )
+    ) {
+        // Animasi ripple yang lebih halus
+        Canvas(modifier = Modifier.size(64.dp).offset(x = if (ripple) -8.dp else 0.dp, y = if (ripple) -8.dp else 0.dp)) {
+            if (ripple) {
+                val intensity = animateFloatAsState(targetValue = 0f, animationSpec = tween(150))
+                Rectangle(
+                    x = 0f, y = 0f,
+                    width = 64f, height = 64f,
+                    color = MaterialTheme.colorScheme.primary.copyAlpha(intensity.value),
+                    style = PaintStyle.Stroke(8f)
+                )
+            }
+        }
+
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            // Gambar produk - full bleed per Nike design
+            if (produk.gambarUrl != null && produk.gambarUrl.isNotEmpty()) {
+                Box(
+                    modifier = Modifier
+                        .width((BoxScope.InvokeAdapter(unused).Density).width.dp)
+                        .height(80.dp)
+                        .clip(RoundedCornerShape(0.dp))
+                        .background(MaterialTheme.colorScheme.surface)
+                ) {
+                    // Placeholder untuk gambar - Nike: fokus pada fotografi
+                    Icon(
+                        imageVector = Icons.Default.Image,
+                        contentDescription = produk.nama,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+            } else {
+                Icon(
+                    imageVector = Icons.Default.Image,
+                    contentDescription = produk.nama,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.width(80.dp).height(80.dp)
+                )
+            }
+
             // Info produk
-            Column(Modifier.weight(1f)) {
-                Text(produk.nama, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Column(Modifier.weight(1f), Modifier.padding(start = 12.dp)) {
+                Text(produk.nama, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, overflow = TextOverflow.Ellipsis)
                 Text(
                     "Rp${produk.harga.toString().replace(".", ",")}",
                     style = MaterialTheme.typography.bodyMedium,
@@ -146,8 +209,11 @@ private fun ProdukCard(
 
             // Action buttons (hanya untuk owner)
             if (userRole == "owner") {
-                IconButton(onClick = onEdit) { Icon(Icons.Default.Edit, contentDescription = "Ubah produk") }
-                IconButton(onClick = onDelete) { Icon(Icons.Default.Delete, contentDescription = "Hapus produk", tint = MaterialTheme.colorScheme.error) }
+                Spacer(Modifier.width(8.dp))
+                Column(horizontalAlignment = Alignment.Trailing) {
+                    IconButton(onClick = onEdit) { Icon(Icons.Default.Edit, contentDescription = "Ubah") }
+                    IconButton(onClick = onDelete) { Icon(Icons.Default.Delete, contentDescription = "Hapus", tint = MaterialTheme.colorScheme.error) }
+                }
             }
         }
     }
