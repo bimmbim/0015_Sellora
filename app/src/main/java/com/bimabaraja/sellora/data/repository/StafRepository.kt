@@ -15,25 +15,49 @@ class StafRepository(private val apiService: ApiService) {
         execute(apiService.getStaf(search), "Gagal memuat staf")
 
     suspend fun create(nama: String, email: String, password: String): Resource<StafDto> =
-        execute(apiService.createStaf(StafRequest(nama, email, password)), "Gagal membuat staf")
+        execute(apiService.createStaf(StafRequest(nama, email, password)), "Gagal membuat staf", "Data staf sudah ada")
 
     suspend fun update(id: Int, nama: String, email: String, password: String? = null): Resource<StafDto> =
-        execute(apiService.updateStaf(id, StafUpdateRequest(nama, email, password)), "Gagal mengubah staf")
+        execute(apiService.updateStaf(id, StafUpdateRequest(nama, email, password)), "Gagal mengubah staf", "Gagal memperbarui data staf")
 
     suspend fun delete(id: Int): Resource<Unit> = try {
         val response = apiService.deleteStaf(id)
         val body = response.body()
         if (response.isSuccessful && body?.success == true) Resource.Success(Unit)
-        else Resource.Error(body?.message ?: parseError(response), response.code())
+        else if (response.isSuccessful) {
+            // Extract detailed error message from API
+            val detailedMsg = parseDetailedError(body)
+            Resource.Error(detailedMsg ?: body?.message ?: "Tidak dapat menghapus staf", response.code())
+        } else Resource.Error(parseError(response), response.code())
     } catch (_: Exception) { Resource.Error("Tidak dapat terhubung ke server") }
 
-    private fun <T> execute(response: Response<ApiResponse<T>>, fallback: String): Resource<T> = try {
+    private fun parseDetailedError(body:? ApiResponse<*>): String? {
+        return body?.message ?: body?.data?.toString()
+    }
+
+    private fun <T> execute(response: Response<ApiResponse<T>>, fallback: String, detailedFallback: String = fallback): Resource<T> = try {
         if (response.isSuccessful) {
             val body = response.body()
             if (body?.success == true && body.data != null) Resource.Success(body.data)
-            else Resource.Error(body?.message ?: fallback)
-        } else Resource.Error(parseError(response), response.code())
+            else {
+                val detailedMsg = parseDetailedError(body)
+                Resource.Error(detailedMsg ?: body?.message ?: detailedFallback, response.code())
+            }
+        } else {
+            val detailedMsg = parseErrorWithDetail(response)
+            Resource.Error(detailedMsg ?: fallback, response.code())
+        }
     } catch (_: Exception) { Resource.Error("Tidak dapat terhubung ke server") }
+
+    private fun parseDetailedError(body: ApiResponse<*>?): String? {
+        return body?.message ?: body?.data?.toString()
+    }
+
+    private fun parseErrorWithDetail(response: Response<*>): String? {
+        return try {
+            response.errorBody()?.string()?.let { Gson().fromJson<ApiResponse<Nothing>>(it, object : TypeToken<ApiResponse<Nothing>>() {}.type)?.message }
+        } catch (_: Exception) { null }
+    }
 
     private fun <T> parseError(response: Response<T>): String = try {
         val body = response.errorBody()?.string()
