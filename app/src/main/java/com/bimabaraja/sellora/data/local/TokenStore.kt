@@ -21,6 +21,7 @@ class TokenStore(private val context: Context) {
         private val KEY_USER_NAMA = stringPreferencesKey("user_nama")
         private val KEY_USER_EMAIL = stringPreferencesKey("user_email")
         private val KEY_USER_ROLE = stringPreferencesKey("user_role")
+        private val KEY_DARK_MODE = stringPreferencesKey("dark_mode")
     }
 
     val accessTokenFlow: Flow<String?> = context.dataStore.data.map { prefs ->
@@ -63,6 +64,20 @@ class TokenStore(private val context: Context) {
         context.dataStore.edit { prefs ->
             prefs.clear()
         }
+    }
+
+    suspend fun setDarkMode(isDark: Boolean) {
+        context.dataStore.edit { prefs ->
+            prefs[KEY_DARK_MODE] = if (isDark) "1" else "0"
+        }
+    }
+
+    fun getDarkModeSync(): Boolean = runBlocking {
+        context.dataStore.data.map { it[KEY_DARK_MODE]?.let { it == "1" } ?: false }.first()
+    }
+
+    val darkModeFlow: Flow<Boolean> = context.dataStore.data.map { prefs ->
+        prefs[KEY_DARK_MODE]?.let { it == "1" } ?: false
     }
 
     fun getAccessTokenSync(): String? = runBlocking {

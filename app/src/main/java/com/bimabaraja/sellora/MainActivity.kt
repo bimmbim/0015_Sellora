@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
+import com.bimabaraja.sellora.data.local.TokenStore
 import com.bimabaraja.sellora.ui.navigation.NavGraph
 import com.bimabaraja.sellora.ui.theme.SelloraTheme
 
@@ -16,7 +17,12 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            SelloraTheme {
+            // Baca preferensi dark mode dari DataStore menggunakan sync function
+            val application = applicationContext as SelloraApplication
+            val tokenStore = TokenStore(application)
+            val darkMode = tokenStore.getDarkModeSync()
+            
+            SelloraTheme(darkMode = darkMode) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
