@@ -80,7 +80,20 @@ fun NavGraph(
             NavHost(
                 navController = navController,
                 startDestination = if (authUiState.isLoggedIn) Screen.Produk.route else Screen.Login.route,
-                modifier = Modifier.padding(innerPadding)
+                modifier = Modifier.padding(innerPadding),
+                deepLinks = listOf(
+                    NavDeepLinkBuilder("sellora://produk").build(),
+                    NavDeepLinkBuilder("sellora://sesi_live").build(),
+                    NavDeepLinkBuilder("sellora://pesanan").build(),
+                    NavDeepLinkBuilder("sellora://rekap").buildIf { userRole == UserRole.OWNER }.build(),
+                    NavDeepLinkBuilder("sellora://staf").buildIf { userRole == UserRole.OWNER }.build(),
+                    NavDeepLinkBuilder("sellora://kategori").build(),
+                    NavDeepLinkBuilder("sellora://profil").build(),
+                    NavDeepLinkBuilder("sellora://file_rekap_detail/{fileName}").build(),
+                    NavDeepLinkBuilder("sellora://produk_detail/{id}").build(),
+                    NavDeepLinkBuilder("sellora://sesi_live_detail/{id}").build(),
+                    NavDeepLinkBuilder("sellora://pesanan_detail/{id}").build()
+                )
             ) {
                 composable(Screen.Login.route) {
                     LoginScreen(
