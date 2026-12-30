@@ -120,6 +120,10 @@ class StafViewModel(
         }
     }
 
+    fun clearSearchQuery() {
+        _uiState.update { it.copy(searchQuery = "") }
+    }
+
     fun fetchStaf(search: String? = null) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }

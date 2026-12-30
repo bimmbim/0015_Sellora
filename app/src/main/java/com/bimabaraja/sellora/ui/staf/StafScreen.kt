@@ -65,6 +65,13 @@ fun StafScreen(
                     query = state.searchQuery,
                     onQueryChange = viewModel::onSearchQueryChange,
                     placeholder = "Cari nama atau email staf...",
+                    trailingIcon = {
+                        if (state.searchQuery.isNotEmpty()) {
+                            IconButton(onClick = { viewModel.clearSearchQuery() }) {
+                                Icon(Icons.Default.Clear, contentDescription = "Bersihkan pencarian")
+                            }
+                        }
+                    },
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                 )
                 state.message?.let {
