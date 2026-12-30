@@ -12,15 +12,15 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.bimabaraja.sellora.ui.components.FormTextField
 import com.bimabaraja.sellora.ui.components.PrimaryButton
-import com.bimabaraja.sellora.ui.theme.PrimaryDark
-import com.bimabaraja.sellora.ui.theme.PrimaryIndigo
-import com.bimabaraja.sellora.ui.theme.PrimaryLight
+import com.bimabaraja.sellora.ui.theme.Charcoal
+import com.bimabaraja.sellora.ui.theme.InkBlack
+import com.bimabaraja.sellora.ui.theme.PureWhite
+import com.bimabaraja.sellora.ui.theme.SoftCloud
 
 @Composable
 fun RegisterScreen(
@@ -44,18 +44,15 @@ fun RegisterScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .background(SoftCloud)
             .verticalScroll(scrollState)
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(200.dp)
-                .background(
-                    brush = Brush.verticalGradient(
-                        colors = listOf(PrimaryDark, PrimaryIndigo, PrimaryLight)
-                    )
-                )
+                .background(InkBlack),
+            contentAlignment = Alignment.Center
         ) {
             IconButton(
                 onClick = onNavigateToLogin,
@@ -66,7 +63,7 @@ fun RegisterScreen(
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = "Kembali ke Login",
-                    tint = Color.White
+                    tint = PureWhite
                 )
             }
 
@@ -79,7 +76,7 @@ fun RegisterScreen(
                 Text(
                     text = "Daftar Akun Owner",
                     style = MaterialTheme.typography.headlineLarge.copy(
-                        color = Color.White,
+                        color = PureWhite,
                         fontWeight = FontWeight.Bold,
                         fontSize = 26.sp
                     )
@@ -87,7 +84,7 @@ fun RegisterScreen(
                 Text(
                     text = "Kelola bisnis UMKM live streaming Anda",
                     style = MaterialTheme.typography.bodyMedium.copy(
-                        color = Color.White.copy(alpha = 0.9f)
+                        color = PureWhite.copy(alpha = 0.9f)
                     )
                 )
             }

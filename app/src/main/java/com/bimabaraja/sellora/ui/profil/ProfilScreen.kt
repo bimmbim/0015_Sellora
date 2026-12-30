@@ -65,9 +65,9 @@ fun ProfilScreen(
                 .padding(16.dp)
         ) {
             Card(
-                shape = RoundedCornerShape(20.dp),
+                shape = RoundedCornerShape(0.dp),          // DESIGN.md rounded.none = 0px
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),  // flat, no shadow
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
@@ -124,9 +124,9 @@ fun ProfilScreen(
                 )
 
                 Card(
-                    shape = RoundedCornerShape(20.dp),
+                    shape = RoundedCornerShape(16.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column {
@@ -158,7 +158,7 @@ fun ProfilScreen(
 
             Button(
                 onClick = { showLogoutDialog = true },
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(0.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.errorContainer,
                     contentColor = MaterialTheme.colorScheme.onErrorContainer
@@ -202,7 +202,7 @@ private fun ProfilMenuItem(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(40.dp)
-                .clip(RoundedCornerShape(10.dp))
+                .clip(RoundedCornerShape(18.dp))   // rounded.sm = 18px per DESIGN.md
                 .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f))
         ) {
             Icon(

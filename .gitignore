@@ -1,4 +1,5 @@
 *.iml
+PROGRESS.local.md
 .gradle
 /local.properties
 /.idea/caches

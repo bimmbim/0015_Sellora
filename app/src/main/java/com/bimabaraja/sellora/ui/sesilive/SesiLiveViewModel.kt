@@ -1,22 +1,31 @@
 package com.bimabaraja.sellora.ui.sesilive
 
+import android.content.Context
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.bimabaraja.sellora.SelloraApplication
+import com.bimabaraja.sellora.data.local.FileStorage
+import com.bimabaraja.sellora.data.remote.dto.ApiPaginatedData
+import com.bimabaraja.sellora.data.remote.dto.PesananDto
 import com.bimabaraja.sellora.data.remote.dto.SesiLiveDto
+import com.bimabaraja.sellora.data.repository.PesananRepository
 import com.bimabaraja.sellora.data.repository.SesiLiveRepository
-import com.bimabaraja.sellora.util.Resource
 import com.bimabaraja.sellora.util.Formatters
+import com.bimabaraja.sellora.util.Resource
+import java.io.File
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import java.time.LocalDate
-import java.time.LocalTime
 
 data class SesiLiveUiState(
     val items: List<SesiLiveDto> = emptyList(),
@@ -48,7 +57,9 @@ data class SesiLiveFormState(
 )
 
 class SesiLiveViewModel(
-    private val sesiLiveRepository: SesiLiveRepository
+    private val sesiLiveRepository: SesiLiveRepository,
+    private val pesananRepository: PesananRepository,
+    private val context: Context
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(SesiLiveUiState())
@@ -245,11 +256,50 @@ class SesiLiveViewModel(
         _uiState.update { it.copy(message = null) }
     }
 
+    fun exportRekap(context: Context, sesiLive: SesiLiveDto) {
+        val formatter = DateTimeFormatter.ofPattern("yyyyMMdd", Locale.getDefault())
+        val tanggal = LocalDate.parse(sesiLive.tanggal).format(formatter)
+        val fileName = "rekap_sesi_${sesiLive.id}_$tanggal.csv".replace(" ", "_")
+
+        viewModelScope.launch {
+            val result = pesananRepository.getAll(sesiId = sesiLive.id, page = 1, limit = 200)
+            when (result) {
+                is Resource.Success -> {
+                    val pesanans = result.data.items
+                    val lines = mutableListOf<String>()
+                    lines.add("Nama Pembeli,Produk,Jumlah,Harga Total,Status Pembayaran,Status Pesanan")
+                    for (pesanan in pesanans) {
+                        val line = "${pesanan.namaPembeli},${pesanan.produkNama},${pesanan.jumlah},${pesanan.totalHarga},${pesanan.statusPembayaran},${pesanan.statusPesanan}"
+                        lines.add(line)
+                    }
+                    val totalOmzet = pesanans
+                        .filter { p -> p.statusPembayaran == "Dibayar" && p.statusPesanan != "Batal" }
+                        .fold(0.0) { acc, p -> acc + p.totalHarga.toDouble() }
+                    val csvContent = lines.joinToString("\n") + "\nTotal Omzet: ${Formatters.formatRupiah(totalOmzet)}"
+
+                    try {
+                        val exportedFile = FileStorage.exportRekapCsv(context, fileName, csvContent)
+                        _uiState.update { it.copy(message = "Rekap berhasil diekspor: ${exportedFile.name}") }
+                    } catch (e: Exception) {
+                        Log.e("SesiLiveViewModel", "Gagal mengekspor rekap", e)
+                        _uiState.update { it.copy(message = "Gagal mengekspor rekap: ${e.message}") }
+                    }
+                }
+                is Resource.Error -> _uiState.update { it.copy(message = result.message) }
+                is Resource.Loading -> {}
+            }
+        }
+    }
+
     companion object {
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val application = (this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as SelloraApplication)
-                SesiLiveViewModel(application.container.sesiLiveRepository)
+                SesiLiveViewModel(
+                    application.container.sesiLiveRepository,
+                    application.container.pesananRepository,
+                    application.applicationContext
+                )
             }
         }
     }

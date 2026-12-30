@@ -21,7 +21,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
-import com.bimabaraja.sellora.ui.theme.AccentCoral
+import androidx.compose.material3.CardDefaults
+import com.bimabaraja.sellora.ui.theme.Sale
+import com.bimabaraja.sellora.ui.theme.SoftCloud
 import com.bimabaraja.sellora.util.Formatters
 
 @Composable
@@ -34,83 +36,91 @@ fun ProductCard(
     onClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
+    // Nike design system: cards have NO radius (rounded.none = 0px), NO elevation (flat),
+    // NO internal padding - image is full-bleed. Metadata rows stacked with spacing.sm (8px).
+    // DESIGN.md: product cards use rounded.none, 0 internal padding, image on soft-cloud backdrop.
+    // Nike philosophy: "photography speaks, the chrome doesn't."
     Card(
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        shape = RoundedCornerShape(0.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         modifier = modifier
             .fillMaxWidth()
             .clickable { onClick() }
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(12.dp)
+        // Nike: image area full-bleed on soft-cloud backdrop, zero radius clip
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .clip(RoundedCornerShape(0.dp))     // no radius for image clip per DESIGN.md
+                .background(SoftCloud)                // Nike: soft-cloud background like product staging
         ) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(64.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(MaterialTheme.colorScheme.primaryContainer)
+            if (!imageUrl.isNullOrEmpty()) {
+                AsyncImage(
+                    model = imageUrl,
+                    contentDescription = name,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+            } else {
+                Icon(
+                    imageVector = Icons.Default.Inventory2,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.size(28.dp)
+                )
+            }
+        }
+
+        // Nike: metadata rows directly below image, separated by spacing.sm (8px).
+        // Order: category -> product name -> price -> stock
+        // Zero padding inside card - metadata touches the image edge
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Text(
+                text = categoryName,
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 11.sp
+                )
+            )
+
+            Text(
+                text = name,
+                style = MaterialTheme.typography.titleMedium.copy( // Nike body-strong: 16px, weight Medium
+                    fontWeight = FontWeight.Medium
+                ),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+
+            Spacer(modifier = Modifier.height(4.dp))
+
+            Row(
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth()
             ) {
-                if (!imageUrl.isNullOrEmpty()) {
-                    AsyncImage(
-                        model = imageUrl,
-                        contentDescription = name,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize()
-                    )
-                } else {
-                    Icon(
-                        imageVector = Icons.Default.Inventory2,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.size(28.dp)
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.width(12.dp))
-
-            Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = name,
+                    text = Formatters.formatRupiah(price),
                     style = MaterialTheme.typography.titleMedium.copy(
+                        color = MaterialTheme.colorScheme.onSurface,    // Nike: primary CTA color = ink black #111111
                         fontWeight = FontWeight.Bold
-                    ),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    )
                 )
                 Text(
-                    text = categoryName,
+                    text = "Stok: $stock",
                     style = MaterialTheme.typography.bodyMedium.copy(
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = 12.sp
+                        color = if (stock > 0) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error,
+                        fontSize = 11.sp
                     )
                 )
-                Spacer(modifier = Modifier.height(4.dp))
-                Row(
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(
-                        text = Formatters.formatRupiah(price),
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.Bold
-                        )
-                    )
-                    Text(
-                        text = "Stok: $stock",
-                        style = MaterialTheme.typography.bodyMedium.copy(
-                            fontWeight = FontWeight.Medium,
-                            color = if (stock > 0) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error,
-                            fontSize = 12.sp
-                        )
-                    )
-                }
             }
+
+            Spacer(modifier = Modifier.height(8.dp))
         }
     }
 }
@@ -128,15 +138,20 @@ fun SessionCard(
     onClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
+    // Nike: cards flat, rounded.none, elevation 0 per DESIGN.md. SessionCard reads like Nike editorial layout.
     Card(
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        shape = RoundedCornerShape(0.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         modifier = modifier
             .fillMaxWidth()
             .clickable { onClick() }
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        // Nike: no padding around content - elements touch edges
+        Column(modifier = Modifier.fillMaxWidth()) {
+            // Nike row: platform + status chip, same line
             Row(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
@@ -146,15 +161,15 @@ fun SessionCard(
                     Icon(
                         imageVector = Icons.Default.LiveTv,
                         contentDescription = null,
-                        tint = if (status.equals("Berlangsung", ignoreCase = true)) AccentCoral else MaterialTheme.colorScheme.primary,
+                        tint = if (status.equals("Berlangsung", ignoreCase = true)) Sale else MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(20.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = platform,
-                        style = MaterialTheme.typography.labelLarge.copy(
+                        style = MaterialTheme.typography.titleMedium.copy( // heading-md equivalent
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     )
                 }
@@ -165,7 +180,7 @@ fun SessionCard(
 
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleLarge.copy(
+                style = MaterialTheme.typography.titleMedium.copy( // Nike heading-md = 16px
                     fontWeight = FontWeight.Bold
                 ),
                 maxLines = 1,
@@ -174,16 +189,17 @@ fun SessionCard(
 
             Spacer(modifier = Modifier.height(4.dp))
 
-            val timeRange = if (endTime.isNullOrEmpty()) startTime else "$startTime - $endTime"
             Text(
-                text = "${Formatters.formatDateIndonesia(date)} | $timeRange WIB",
-                style = MaterialTheme.typography.bodyMedium.copy(
+                text = "${Formatters.formatDateIndonesia(date)} | $startTime WIB",
+                style = MaterialTheme.typography.bodyMedium.copy( // body-medium
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 13.sp
+                    fontSize = 12.sp
                 )
             )
 
             Spacer(modifier = Modifier.height(12.dp))
+
+            // Nike: HorizontalDivider hanya 1px hairline, sebagai pemisah saja
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Spacer(modifier = Modifier.height(8.dp))
 
@@ -195,31 +211,32 @@ fun SessionCard(
                 Column {
                     Text(
                         text = "Total Omzet",
-                        style = MaterialTheme.typography.bodyMedium.copy(
-                            fontSize = 11.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        style = MaterialTheme.typography.labelMedium.copy( // Nike caption-md
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontSize = 10.sp
                         )
                     )
                     Text(
                         text = Formatters.formatRupiah(totalRevenue),
-                        style = MaterialTheme.typography.titleMedium.copy(
+                        style = MaterialTheme.typography.titleMedium.copy( // Nike title-medium
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     )
                 }
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
-                        text = "Pesanan",
-                        style = MaterialTheme.typography.bodyMedium.copy(
-                            fontSize = 11.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        text = "$orderCount pesanan",
+                        style = MaterialTheme.typography.labelMedium.copy( // Nike caption-md
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontSize = 10.sp
                         )
                     )
                     Text(
-                        text = "$orderCount pesanan",
+                        text = "$orderCount item",
                         style = MaterialTheme.typography.bodyMedium.copy(
-                            fontWeight = FontWeight.SemiBold
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontSize = 11.sp
                         )
                     )
                 }
@@ -242,15 +259,20 @@ fun OrderCard(
     onQuickStatusChange: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
+    // Nike: order card flat, rounded.none, elevation 0 per DESIGN.md. Sesuai Nike "chrome minimal".
     Card(
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        shape = RoundedCornerShape(0.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         modifier = modifier
             .fillMaxWidth()
             .clickable { onClick() }
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        // Nike: minimal padding - content touches edges
+        Column(modifier = Modifier.fillMaxWidth()) {
+            // Nike: buyer name + payment status row
             Row(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
@@ -260,14 +282,15 @@ fun OrderCard(
                     Icon(
                         imageVector = Icons.Default.Person,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = buyerName,
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            fontWeight = FontWeight.Bold
+                        style = MaterialTheme.typography.titleMedium.copy( // heading-md = 16px
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
                         ),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -276,18 +299,22 @@ fun OrderCard(
                 StatusChip(status = paymentStatus)
             }
 
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // Nike: session title only if present, small label
             if (!sessionTitle.isNullOrEmpty()) {
                 Text(
                     text = "Sesi: $sessionTitle",
-                    style = MaterialTheme.typography.bodyMedium.copy(
+                    style = MaterialTheme.typography.labelMedium.copy( // Nike caption-md
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = 12.sp
+                        fontSize = 10.sp
                     )
                 )
             }
 
             Spacer(modifier = Modifier.height(8.dp))
 
+            // Nike: product name + price row (quantity @ harga)
             Row(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
@@ -296,7 +323,7 @@ fun OrderCard(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = productName,
-                        style = MaterialTheme.typography.bodyLarge.copy(
+                        style = MaterialTheme.typography.titleMedium.copy( // Nike title-medium
                             fontWeight = FontWeight.Medium
                         ),
                         maxLines = 1,
@@ -304,24 +331,25 @@ fun OrderCard(
                     )
                     Text(
                         text = "${quantity}x @ ${Formatters.formatRupiah(if (quantity > 0) totalPrice / quantity else 0.0)}",
-                        style = MaterialTheme.typography.bodyMedium.copy(
+                        style = MaterialTheme.typography.bodyMedium.copy( // body-medium
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontSize = 12.sp
+                            fontSize = 11.sp
                         )
                     )
                 }
 
                 Text(
                     text = Formatters.formatRupiah(totalPrice),
-                    style = MaterialTheme.typography.titleMedium.copy(
+                    style = MaterialTheme.typography.titleMedium.copy( // Nike title-medium
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 )
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
+            // Nike: status row with OrderChip
             Row(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
@@ -330,7 +358,10 @@ fun OrderCard(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = "Status: ",
-                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp)
+                        style = MaterialTheme.typography.labelMedium.copy( // Nike caption-md
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontSize = 10.sp
+                        )
                     )
                     StatusChip(status = orderStatus)
                 }
@@ -338,16 +369,21 @@ fun OrderCard(
                 if (onQuickPaymentToggle != null || onQuickStatusChange != null) {
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         if (onQuickPaymentToggle != null) {
-                            AssistChip(
+                            // Nike: pill teks sederhana untuk aksi cepat
+                            TextButton(
                                 onClick = onQuickPaymentToggle,
-                                label = { Text("Ubah Bayar", fontSize = 11.sp) }
-                            )
+                                modifier = Modifier.padding(4.dp)
+                            ) {
+                                Text("Ubah Bayar", fontSize = 10.sp)
+                            }
                         }
                         if (onQuickStatusChange != null) {
-                            AssistChip(
+                            TextButton(
                                 onClick = onQuickStatusChange,
-                                label = { Text("Ubah Status", fontSize = 11.sp) }
-                            )
+                                modifier = Modifier.padding(4.dp)
+                            ) {
+                                Text("Ubah Status", fontSize = 10.sp)
+                            }
                         }
                     }
                 }
@@ -366,9 +402,9 @@ fun SummaryCard(
     modifier: Modifier = Modifier
 ) {
     Card(
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(0.dp),          // DESIGN.md rounded.none = 0px
         colors = CardDefaults.cardColors(containerColor = containerColor),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),  // flat, no shadow
         modifier = modifier.fillMaxWidth()
     ) {
         Row(
@@ -379,7 +415,7 @@ fun SummaryCard(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .size(48.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(RoundedCornerShape(18.dp))   // rounded.sm = 18px for icon container
                     .background(contentColor.copy(alpha = 0.15f))
             ) {
                 Icon(

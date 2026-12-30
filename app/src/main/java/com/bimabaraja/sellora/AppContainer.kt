@@ -1,6 +1,7 @@
 package com.bimabaraja.sellora
 
 import android.content.Context
+import android.util.Log
 import com.bimabaraja.sellora.data.local.TokenStore
 import com.bimabaraja.sellora.data.remote.AuthInterceptor
 import com.bimabaraja.sellora.data.remote.ApiService
@@ -9,6 +10,8 @@ import com.bimabaraja.sellora.data.repository.AuthRepository
 import com.bimabaraja.sellora.data.repository.KategoriRepository
 import com.bimabaraja.sellora.data.repository.PesananRepository
 import com.bimabaraja.sellora.data.repository.ProdukRepository
+import com.bimabaraja.sellora.data.repository.RekapRepository
+import com.bimabaraja.sellora.data.repository.StafRepository
 import com.bimabaraja.sellora.data.repository.SesiLiveRepository
 import com.bimabaraja.sellora.util.Constants
 import okhttp3.OkHttpClient
@@ -25,6 +28,8 @@ interface AppContainer {
     val produkRepository: ProdukRepository
     val sesiLiveRepository: SesiLiveRepository
     val pesananRepository: PesananRepository
+    val stafRepository: StafRepository
+    val rekapRepository: RekapRepository
 }
 
 class DefaultAppContainer(private val context: Context) : AppContainer {
@@ -50,6 +55,18 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
     private val okHttpClient by lazy {
         OkHttpClient.Builder()
             .addInterceptor(loggingInterceptor)
+            .addInterceptor { chain ->
+                try {
+                    val response = chain.proceed(chain.request())
+                    if (!response.isSuccessful) {
+                        Log.e("SelloraNet", "${chain.request().url} HTTP ${response.code}")
+                    }
+                    response
+                } catch (e: Exception) {
+                    Log.e("SelloraNet", "${chain.request().url} gagal: ${e.message}", e)
+                    throw e
+                }
+            }
             .addInterceptor(authInterceptor)
             .authenticator(tokenAuthenticator)
             .connectTimeout(15, TimeUnit.SECONDS)
@@ -87,5 +104,13 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
 
     override val pesananRepository: PesananRepository by lazy {
         PesananRepository(apiService)
+    }
+
+    override val stafRepository: StafRepository by lazy {
+        StafRepository(apiService)
+    }
+
+    override val rekapRepository: RekapRepository by lazy {
+        RekapRepository(apiService)
     }
 }

@@ -11,16 +11,14 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.bimabaraja.sellora.ui.components.FormTextField
 import com.bimabaraja.sellora.ui.components.PrimaryButton
-import com.bimabaraja.sellora.ui.theme.PrimaryDark
-import com.bimabaraja.sellora.ui.theme.PrimaryIndigo
-import com.bimabaraja.sellora.ui.theme.PrimaryLight
+import com.bimabaraja.sellora.ui.theme.InkBlack
+import com.bimabaraja.sellora.ui.theme.PureWhite
+import com.bimabaraja.sellora.ui.theme.SoftCloud
 
 @Composable
 fun LoginScreen(
@@ -39,18 +37,14 @@ fun LoginScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .background(SoftCloud)
             .verticalScroll(scrollState)
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(240.dp)
-                .background(
-                    brush = Brush.verticalGradient(
-                        colors = listOf(PrimaryDark, PrimaryIndigo, PrimaryLight)
-                    )
-                ),
+                .background(InkBlack),
             contentAlignment = Alignment.Center
         ) {
             Column(
@@ -59,14 +53,14 @@ fun LoginScreen(
             ) {
                 Surface(
                     shape = RoundedCornerShape(16.dp),
-                    color = Color.White.copy(alpha = 0.2f),
+                    color = PureWhite.copy(alpha = 0.15f),
                     modifier = Modifier.size(64.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = Icons.Default.ShoppingBag,
                             contentDescription = null,
-                            tint = Color.White,
+                            tint = PureWhite,
                             modifier = Modifier.size(36.dp)
                         )
                     }
@@ -75,7 +69,7 @@ fun LoginScreen(
                 Text(
                     text = "Sellora",
                     style = MaterialTheme.typography.headlineLarge.copy(
-                        color = Color.White,
+                        color = PureWhite,
                         fontWeight = FontWeight.ExtraBold,
                         letterSpacing = 1.sp
                     )
@@ -83,7 +77,7 @@ fun LoginScreen(
                 Text(
                     text = "Kasir & Pesanan Live UMKM",
                     style = MaterialTheme.typography.bodyMedium.copy(
-                        color = Color.White.copy(alpha = 0.9f)
+                        color = PureWhite.copy(alpha = 0.9f)
                     )
                 )
             }

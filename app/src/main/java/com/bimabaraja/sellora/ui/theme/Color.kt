@@ -2,39 +2,50 @@ package com.bimabaraja.sellora.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Primary Indigo-Purple
-val PrimaryIndigo = Color(0xFF5B3DF5)
-val PrimaryLight = Color(0xFF7C64F7)
-val PrimaryDark = Color(0xFF3F23C5)
-val OnPrimary = Color(0xFFFFFFFF)
-val PrimaryContainer = Color(0xFFE8E3FF)
-val OnPrimaryContainer = Color(0xFF1B0067)
+// Nike Design System (DESIGN.md) - Monochrome + semantic accents
+// Pure black, pure white, single soft surface gray
 
-// Secondary Coral Accent (untuk "LIVE" & aksi penting)
-val AccentCoral = Color(0xFFFF6B6B)
-val OnAccentCoral = Color(0xFFFFFFFF)
-val AccentCoralContainer = Color(0xFFFFDADA)
-val OnAccentCoralContainer = Color(0xFF410002)
+// Nike Core - 95% of chrome surface
+val InkBlack = Color(0xFF111111)       // Nike Black - primary CTA, text, active elements
+val PureWhite = Color(0xFFFFFFFF)       // Pure White - background, text on dark
+val SoftCloud = Color(0xFFF5F5F5)       // Soft Cloud - product staging, secondary surfaces
 
-// Status colors
-val StatusGreen = Color(0xFF2E7D32)
-val StatusGreenBackground = Color(0xFFE8F5E9)
-val StatusYellow = Color(0xFFF57F17)
-val StatusYellowBackground = Color(0xFFFFFDE7)
-val StatusBlue = Color(0xFF1565C0)
-val StatusBlueBackground = Color(0xFFE3F2FD)
-val StatusRed = Color(0xFFC62828)
-val StatusRedBackground = Color(0xFFFFEBEE)
+// Nike Neutral Grays (text hierarchy)
+val Charcoal = Color(0xFF39393B)        // Slightly softer body text
+val Ash = Color(0xFF4B4B4D)             // Disabled secondary border
+val Mute = Color(0xFF707072)            // Secondary metadata, category subtitles
+val Stone = Color(0xFF9E9EA0)           // Inverse secondary text on dark
 
-// Neutral Colors
-val LightBackground = Color(0xFFF8F9FE)
-val LightSurface = Color(0xFFFFFFFF)
-val LightOnSurface = Color(0xFF1C1B1F)
-val LightSurfaceVariant = Color(0xFFF0F0F5)
-val LightOnSurfaceVariant = Color(0xFF49454F)
+// Nike Hairlines
+val Hairline = Color(0xFFCACACB)        // 1px dividers
+val HairlineSoft = Color(0xFFE5E5E5)    // Inset shadow under sticky bars
 
-val DarkBackground = Color(0xFF121218)
-val DarkSurface = Color(0xFF1E1E26)
-val DarkOnSurface = Color(0xFFE6E1E5)
-val DarkSurfaceVariant = Color(0xFF2B2B36)
-val DarkOnSurfaceVariant = Color(0xFFCAC4D0)
+// Nike Semantic Accents (sparse use)
+val Sale = Color(0xFFD30005)            // Discounted price, "% off", LIVE indicator
+val SaleDeep = Color(0xFF780700)        // Sale hover/pressed
+val Success = Color(0xFF007D48)         // Confirmation, in-stock
+val SuccessBright = Color(0xFF1EAA52)   // Inverse success on dark
+val Info = Color(0xFF1151FF)            // Informational badge
+val InfoDeep = Color(0xFF0034E3)        // Pressed info state
+
+// Nike Editorial Accents (very sparing, chips/dots/tiles only)
+val AccentPink = Color(0xFFED1AA0)
+val AccentPinkSoft = Color(0xFFFFB0DD)
+val AccentPurpleSoft = Color(0xFFBEAFFD)
+val AccentPurplePale = Color(0xFFD6D1FF)
+val AccentTeal = Color(0xFF0A7281)
+val AccentPinkDeep = Color(0xFF4C012D)
+
+// Light Mode (Nike: Soft Cloud bg, Ink Black text)
+val LightBackground = SoftCloud
+val LightSurface = PureWhite
+val LightOnSurface = InkBlack
+val LightSurfaceVariant = HairlineSoft
+val LightOnSurfaceVariant = Mute
+
+// Dark Mode (Nike: Ink Black bg, Pure White text)
+val DarkBackground = InkBlack
+val DarkSurface = Charcoal
+val DarkOnSurface = PureWhite
+val DarkSurfaceVariant = Ash
+val DarkOnSurfaceVariant = Stone

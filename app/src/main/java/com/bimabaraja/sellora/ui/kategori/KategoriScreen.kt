@@ -100,7 +100,12 @@ fun KategoriScreen(viewModel: KategoriViewModel = viewModel(factory = KategoriVi
 
 @Composable
 private fun KategoriCard(kategori: KategoriDto, onEdit: () -> Unit, onDelete: () -> Unit) {
-    Card(shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth().clickable(onClick = onEdit)) {
+    // Nike: 16dp radius = AGENTS.md guideline; elevasi halus
+    Card(
+        shape = RoundedCornerShape(16.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onEdit)
+    ) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(kategori.namaKategori, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)

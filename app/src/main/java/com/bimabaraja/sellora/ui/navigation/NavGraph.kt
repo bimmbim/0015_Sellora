@@ -3,6 +3,7 @@ package com.bimabaraja.sellora.ui.navigation
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.Text
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -22,6 +23,8 @@ import com.bimabaraja.sellora.ui.produk.ProdukScreen
 import com.bimabaraja.sellora.ui.profil.ProfilScreen
 import com.bimabaraja.sellora.ui.rekap.RekapScreen
 import com.bimabaraja.sellora.ui.sesilive.SesiLiveScreen
+import com.bimabaraja.sellora.ui.staf.StafScreen
+import com.bimabaraja.sellora.ui.file.FileRekapScreen
 
 @Composable
 fun NavGraph(
@@ -129,7 +132,36 @@ fun NavGraph(
                 }
 
                 composable(Screen.Rekap.route) {
-                    RekapScreen()
+                    if (userRole == UserRole.OWNER) {
+                        RekapScreen()
+                    } else {
+                        LaunchedEffect(Unit) {
+                            navController.navigate(Screen.Produk.route) { popUpTo(Screen.Rekap.route) { inclusive = true } }
+                        }
+                        Text("Anda tidak memiliki akses ke halaman ini")
+                    }
+                }
+
+                composable(Screen.Staf.route) {
+                    if (userRole == UserRole.OWNER) {
+                        StafScreen(currentUserId = authUiState.currentUser?.id)
+                    } else {
+                        LaunchedEffect(Unit) {
+                            navController.navigate(Screen.Produk.route) { popUpTo(Screen.Staf.route) { inclusive = true } }
+                        }
+                        Text("Anda tidak memiliki akses ke halaman ini")
+                    }
+                }
+
+                composable(Screen.FileRekap.route) {
+                    if (userRole == UserRole.OWNER) {
+                        FileRekapScreen()
+                    } else {
+                        LaunchedEffect(Unit) {
+                            navController.navigate(Screen.Produk.route) { popUpTo(Screen.FileRekap.route) { inclusive = true } }
+                        }
+                        Text("Anda tidak memiliki akses ke halaman ini")
+                    }
                 }
 
                 composable(Screen.Kategori.route) {
@@ -141,6 +173,8 @@ fun NavGraph(
                         currentUser = authUiState.currentUser,
                         userRole = userRole,
                         onNavigateToKategori = { navController.navigate(Screen.Kategori.route) },
+                        onNavigateToStaf = { navController.navigate(Screen.Staf.route) },
+                        onNavigateToFileRekap = { navController.navigate(Screen.FileRekap.route) },
                         onLogoutClick = {
                             authViewModel.logout()
                         }
