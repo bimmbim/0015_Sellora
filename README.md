@@ -32,11 +32,11 @@ Sellora adalah aplikasi Android native yang dirancang khusus untuk pelaku UMKM y
 | Login dan Register | Selesai |
 | Kategori | Selesai |
 | Produk | Selesai |
-| Sesi Live | Belum |
+| Sesi Live | Selesai |
 | Pesanan | Selesai |
-| Staf | Belum |
-| Rekap omzet | Belum |
-| File lokal (foto dan ekspor CSV) | Belum |
+| Staf | Selesai |
+| Rekap omzet | Selesai |
+| File lokal (foto dan ekspor CSV) | Selesai |
 
 ## Desain Antarmuka (UI/UX)
 
