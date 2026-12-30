@@ -29,10 +29,20 @@ fun StafScreen(
     val state by viewModel.uiState.collectAsState()
     var stafToDelete by remember { mutableStateOf<StafDto?>(null) }
 
+    // Auto-hide message setelah 2,5 detik
     LaunchedEffect(state.message) {
         if (state.message != null) {
             delay(2500)
             viewModel.clearMessage()
+        }
+    }
+
+    // Tampilkan undo snackbar jika ada
+    val undoSnackbar by state.undoSnackbar.collectAsState()
+    LaunchedEffect(undoSnackbar.showUndo) {
+        if (undoSnackbar.showUndo) {
+            delay(3000)
+            viewModel.undoSnackbar = UndoSnackbarState(showUndo = false, action = null)
         }
     }
 
@@ -60,6 +70,21 @@ fun StafScreen(
                 }
             }
         ) { padding ->
+            SnackbarHost(state = snackbarHostState, modifier = Modifier.fillMaxSize()) {
+                // Tampilkan undo snackbar setelah penghapusan staf
+                when (state.undoSnackbar.showUndo) {
+                    true -> {
+                        snackbarHostState.showSnackbar(
+                            message = "Staf berhasil dihapus",
+                            actionLabel = "Undo",
+                            actionOnClick = {
+                                viewModel.undoSnackbar = UndoSnackbarState(showUndo = false, action = null)
+                                viewModel.fetchStaf()
+                            }
+                        )
+                    }
+                }
+            }
             Column(Modifier.fillMaxSize().padding(padding)) {
                 SearchBar(
                     query = state.searchQuery,

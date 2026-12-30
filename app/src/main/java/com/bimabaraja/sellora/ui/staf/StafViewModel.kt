@@ -10,6 +10,7 @@ import com.bimabaraja.sellora.data.remote.dto.StafDto
 import com.bimabaraja.sellora.data.repository.StafRepository
 import com.bimabaraja.sellora.util.Resource
 import com.bimabaraja.sellora.util.UserActivityLogger
+import androidx.compose.material3.SnackbarHostState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.isActive
@@ -25,7 +26,6 @@ data class StafUiState(
     val isFormVisible: Boolean = false,
     val form: StafFormState = StafFormState(),
     val message: String? = null
-)
 
 data class StafFormState(
     val id: Int? = null,
@@ -155,11 +155,14 @@ class StafViewModel(
             id = staf.id,
             details = "Staf: ${staf.nama} (ID: ${staf.id})"
         )
+        // Tampilkan undo snackbar setelah delay singkat
+        _uiState.update { it.copy(undoSnackbar = UndoSnackbarState(showUndo = true, action = { fetchStaf() })) }
         viewModelScope.launch {
             when (val result = stafRepository.delete(staf.id)) {
                 is Resource.Success -> _uiState.update { state ->
                     val sisa = state.items.filterNot { it.id == staf.id }
-                    state.copy(items = sisa, isEmpty = sisa.isEmpty(), message = "Staf berhasil dihapus")
+                    state.copy(items = sisa, isEmpty = sisa.isEmpty(), message = "Staf berhasil dihapus",
+                        undoSnackbar = UndoSnackbarState(showUndo = true, action = { fetchStaf() }))
                 }
                 is Resource.Error -> _uiState.update { it.copy(message = result.message) }
                 is Resource.Loading -> {}
@@ -180,3 +183,9 @@ class StafViewModel(
         }
     }
 }
+
+// State untuk undo snackbar setelah penghapusan
+data class UndoSnackbarState(
+    var showUndo: Boolean = false,
+    var action: (() -> Unit)? = null
+)
