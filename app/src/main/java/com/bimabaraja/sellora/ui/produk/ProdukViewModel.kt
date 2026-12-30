@@ -9,7 +9,6 @@ import com.bimabaraja.sellora.SelloraApplication
 import com.bimabaraja.sellora.data.remote.dto.ProdukDto
 import com.bimabaraja.sellora.data.repository.ProdukRepository
 import com.bimabaraja.sellora.util.Resource
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,33 +16,67 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+/**
+ * State flow utama untuk UI ProdukScreen.
+ * Menyaksikan seluruh state yang diperlukan untuk merender katalog dan form produk.
+ */
 data class ProdukUiState(
+    /** Daftar produk yang ditampilkan di LazyColumn */
     val items: List<ProdukDto> = emptyList(),
+    /** Indikator sedang memuat data dari server */
     val isLoading: Boolean = false,
+    /** Pesan error dari server jika gagal memuat atau memproses data */
     val errorMessage: String? = null,
+    /** Indikator jika tidak ada produk dalam katalog */
     val isEmpty: Boolean = false,
+    /** Kata kunci pencarian yang digunakan untuk filter produk */
     val searchQuery: String = "",
+    /** ID kategori yang sedang difilter (null jika semua kategori) */
     val kategoriFilter: Int? = null,
+    /** Indikator jika form tambah/ubah produk sedang ditampilkan */
     val isFormVisible: Boolean = false,
+    /** Form state yang berisi data produk yang diisi user */
     val form: ProdukFormState = ProdukFormState(),
+    /** Pesan informasi untuk ditampilkan di UI (success, error, dll) */
     val message: String? = null
 )
 
+/**
+ * State form untuk menambah atau mengubah data produk.
+ * Berisi semua field validasi yang diperlukan oleh form ProdukForm.
+ */
 data class ProdukFormState(
+    /** ID produk jika sedang diedit, null jika sedang ditambahkan baru */
     val id: Int? = null,
+    /** Nama produk */
     val nama: String = "",
+    /** ID kategori yang dipilih */
     val kategoriId: Int = 0,
+    /** Harga produk dalam rupiah */
     val harga: Int = 0,
+    /** Stok yang tersedia */
     val stok: Int = 0,
+    /** Deskripsi produk (opsional) */
     val deskripsi: String = "",
+    /** Error message jika nama produk kosong atau terlalu panjang */
     val namaError: String? = null,
+    /** Error message jika kategori belum dipilih */
     val kategoriError: String? = null,
+    /** Error message jika harga tidak valid (harus > 0) */
     val hargaError: String? = null,
+    /** Error message jika stok negatif */
     val stokError: String? = null,
+    /** Error message jika terjadi kesalahan pada server */
     val errorMessage: String? = null,
+    /** Indikator jika proses save sedang berlangsung */
     val isSaving: Boolean = false
 )
 
+/**
+ * ViewModel untuk halaman ProdukScreen.
+ * Mengelola state produk, form CRUD, dan navigasi ke detail produk.
+ * Mengikuti arsitektur MVVM dengan StateFlow untuk aliran data yang terpusat.
+ */
 class ProdukViewModel(
     private val produkRepository: ProdukRepository
 ) : ViewModel() {
@@ -57,6 +90,10 @@ class ProdukViewModel(
         fetchProduk()
     }
 
+/**
+ * Menampilkan form tambah produk baru.
+ * Mereset form state dan menampilkan dialog/Surface form.
+ */
     fun openCreateForm() {
         _uiState.update { it.copy(isFormVisible = true, form = ProdukFormState()) }
     }
@@ -150,6 +187,11 @@ class ProdukViewModel(
         }
     }
 
+/**
+ * Memuat daftar produk dari server dengan filter opsional.
+ * Menerima parameter search untuk pencarian dan kategoriFilter untuk filter kategori.
+ * Menampilkan indikator loading saat data diproses.
+ */
     fun fetchProduk(search: String? = _uiState.value.searchQuery) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
@@ -181,6 +223,11 @@ class ProdukViewModel(
         }
     }
 
+/**
+ * Menghapus produk dari server berdasarkan ID.
+ * Menampilkan pesan sukses atau error sesuai respons dari server.
+ * setelah penghapusan, daftar produk akan refreshed otomatis.
+ */
     fun deleteProduk(produk: ProdukDto) {
         viewModelScope.launch {
             when (val result = produkRepository.delete(produk.id)) {
@@ -194,6 +241,7 @@ class ProdukViewModel(
         }
     }
 
+/** Menghapus pesan informasi yang ditampilkan di UI. */
     fun clearMessage() {
         _uiState.update { it.copy(message = null) }
     }
