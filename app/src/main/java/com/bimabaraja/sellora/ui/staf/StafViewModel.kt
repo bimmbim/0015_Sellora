@@ -9,6 +9,7 @@ import com.bimabaraja.sellora.SelloraApplication
 import com.bimabaraja.sellora.data.remote.dto.StafDto
 import com.bimabaraja.sellora.data.repository.StafRepository
 import com.bimabaraja.sellora.util.Resource
+import com.bimabaraja.sellora.util.UserActivityLogger
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.isActive
@@ -87,7 +88,14 @@ class StafViewModel(
             !emailValid -> _uiState.update { it.copy(form = it.form.copy(emailError = "Format email tidak valid")) }
             form.id == null && form.password.length < 8 -> _uiState.update { it.copy(form = it.form.copy(passwordError = "Password minimal 8 karakter")) }
             form.id != null && form.password.isNotBlank() && form.password.length < 8 -> _uiState.update { it.copy(form = it.form.copy(passwordError = "Password minimal 8 karakter")) }
-            else -> saveStaf(form)
+            else -> {
+                UserActivityLogger.logCreate(
+                    entity = "staf",
+                    id = form.id ?: 0,
+                    details = "Nama: ${form.nama}, Email: ${form.email}"
+                )
+                saveStaf(form)
+            }
         }
     }
 
@@ -126,12 +134,13 @@ class StafViewModel(
 
     fun fetchStaf(search: String? = null) {
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-            val result = stafRepository.getAll(search?.ifBlank { null })
-            when (result) {
-                is Resource.Success -> _uiState.update { it.copy(items = result.data, isLoading = false, isEmpty = result.data.isEmpty()) }
-                is Resource.Error -> _uiState.update { it.copy(isLoading = false, errorMessage = result.message, isEmpty = false) }
-                is Resource.Loading -> _uiState.update { it.copy(isLoading = false) }
+                _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+                val result = stafRepository.getAll(search?.ifBlank { null })
+                when (result) {
+                    is Resource.Success -> _uiState.update { it.copy(items = result.data, isLoading = false, isEmpty = result.data.isEmpty()) }
+                    is Resource.Error -> _uiState.update { it.copy(isLoading = false, errorMessage = result.message, isEmpty = false) }
+                    is Resource.Loading -> _uiState.update { it.copy(isLoading = false) }
+                }
             }
         }
     }
@@ -141,6 +150,11 @@ class StafViewModel(
             _uiState.update { it.copy(message = "Tidak dapat menghapus akun sendiri") }
             return
         }
+        UserActivityLogger.logDelete(
+            entity = "staf",
+            id = staf.id,
+            details = "Staf: ${staf.nama} (ID: ${staf.id})"
+        )
         viewModelScope.launch {
             when (val result = stafRepository.delete(staf.id)) {
                 is Resource.Success -> _uiState.update { state ->
