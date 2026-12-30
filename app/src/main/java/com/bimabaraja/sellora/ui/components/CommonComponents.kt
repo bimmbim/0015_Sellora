@@ -72,6 +72,10 @@ fun SearchBar(
     placeholder: String = "Cari...",
     modifier: Modifier = Modifier
 ) {
+    var showClear by remember { mutableStateOf(query.isNotEmpty()) }
+    LaunchedEffectUnit(Unit) {
+        showClear = query.isNotEmpty()
+    }
     OutlinedTextField(
         value = query,
         onValueChange = onQueryChange,
