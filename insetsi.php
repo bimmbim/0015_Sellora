@@ -1,1 +1,0 @@
-INSERT INTO sesi_live (judul, platform, tanggal, jam_mulai, status) VALUES ('ZZTEST Sesi', 'TikTok', '2026-12-30', '14:00:00', 'Direncanakan');
