@@ -14,17 +14,37 @@ Sellora adalah aplikasi Android native untuk pelaku UMKM yang berjualan melalui 
 
 ## Progres Mingguan
 
-| Minggu | Tanggal Commit | Progres | Status |
-| --- | --- | --- | --- |
-| Week 1 | 22 Nov 2026 | Konfigurasi Git, Gradle, dan modul aplikasi; kelas Application dan konstanta; palet warna, tipografi, dan tema; utilitas format Rupiah dan tanggal; komponen UI dasar dan kartu domain; rute navigasi, bottom bar, dan kerangka layar. | Selesai |
-| Week 2 | 22 Nov 2026 | DataStore untuk token JWT; DTO dan ApiService Retrofit; interceptor dan authenticator refresh token; repository autentikasi dan kontainer dependensi; ViewModel dan layar autentikasi; integrasi navigasi; dokumentasi README. | Selesai |
-| Week 3 | 4 Des 2026 | CRUDS Kategori dengan validasi nama unik, pencarian, konfirmasi hapus, dan penolakan hapus jika masih dipakai produk. | Selesai |
-| Week 4 | 4 Des 2026 | CRUDS Produk dengan pagination, filter kategori, Photo Picker, dan validasi harga serta stok; perbaikan ViewModel dan otorisasi peran; update README. | Selesai |
-| Week 5 | 16 Des 2026 | Endpoint detail, repository, dan wiring Sesi Live; validasi form dan layar CRUDS Sesi Live. | Selesai |
-| Week 6 | 16 Des 2026 | DTO, repository, dan wiring Pesanan; ViewModel dengan validasi stok dan aksi cepat status; form edit, dropdown status, dan navigasi peran. | Selesai |
-| Week 7 | 30 Des 2026 | Finalisasi awal aplikasi; clear search dan filter Staf; optimasi SearchBar; validasi dan pesan error StafRepository; tema gelap; deep link navigasi. | Selesai |
-| Week 8 | 30 Des 2026 | Log aktivitas pengguna; perbaikan UI detail produk; konfirmasi hapus dengan undo snackbar; update README; refactoring dan dokumentasi KDoc. | Selesai |
-| Final | 1 Jan 2027 | Perbaikan error build dan bug CRUD, upload foto produk, ubah status pembayaran, dan redesign UI. | Selesai |
+### Minggu 1 (22 November 2026)
+- **Setup Project** (`5894bb9`, `ab7e446`, `3dec7a3`, `f065aec`): konfigurasi Git, Gradle, modul aplikasi, kelas Application, dan konstanta.
+- **Pondasi UI** (`06c5d1a`, `13e1ec8`, `597f547`, `ac3ba7e`): tema, format Rupiah dan tanggal, komponen dasar dan kartu.
+- **Navigasi** (`a37101e`): rute, bottom bar, dan kerangka layar.
+
+### Minggu 2 (22 November 2026)
+- **Autentikasi** (`d0d7c3a`, `7472e7a`, `ea9abc4`, `928b04b`, `060689e`): token JWT, Retrofit, refresh token, repository, ViewModel, dan layar.
+- **Integrasi dan Dokumentasi** (`d61af46`, `91b4518`): navigasi, activity utama, dan README.
+
+### Minggu 3 (4 Desember 2026)
+- **Kategori** (`401a93f`): CRUDS, validasi nama unik, dan konfirmasi hapus.
+
+### Minggu 4 (4 Desember 2026)
+- **Produk** (`d518612`, `6979d6f`, `c3237b5`): CRUDS, pagination, filter, upload foto, otorisasi peran, dan README.
+
+### Minggu 5 (16 Desember 2026)
+- **Sesi Live** (`4a7bab0`, `3bbca53`): repository, validasi form, dan layar CRUDS.
+
+### Minggu 6 (16 Desember 2026)
+- **Pesanan** (`e120133`, `6593e0f`, `6b13f0e`): validasi stok, aksi cepat status, form edit, dan navigasi peran.
+
+### Minggu 7 (30 Desember 2026)
+- **Penyempurnaan** (`fdfd484`, `f29abef`, `21de2a6`, `eb1751e`): finalisasi awal, filter Staf, SearchBar, dan pesan error.
+- **Tampilan dan Navigasi** (`7278ccb`, `dde47b4`): tema gelap dan deep link.
+
+### Minggu 8 (30 Desember 2026)
+- **Fitur Tambahan** (`e90294d`, `a6f16de`, `400c450`): log aktivitas, detail produk, dan undo snackbar.
+- **Dokumentasi dan Refactoring** (`40e0c68`, `ffd4ac4`): README dan KDoc.
+
+### Final (1 Januari 2027)
+- **Versi Akhir** (`ed151e3`): perbaikan bug, upload foto, status pembayaran, dan redesign UI.
 
 ## Status Fitur Aplikasi
 
