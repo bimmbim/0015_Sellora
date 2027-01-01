@@ -36,13 +36,13 @@ object UserActivityLogger {
     fun logLogin(userRole: String, userId: Int) {
         if (!logEnabled) return
         val timestamp = java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
-        println("[UserActivity] LOGIN userRole=$userRole userId=$id at $timestamp")
+        println("[UserActivity] LOGIN userRole=$userRole userId=$userId at $timestamp")
     }
 
     fun logLogout(userId: Int) {
         if (!logEnabled) return
         val timestamp = java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
-        println("[UserActivity] LOGOUT userId=$id at $timestamp")
+        println("[UserActivity] LOGOUT userId=$userId at $timestamp")
     }
 
     fun logSesiLiveAction(action: String, sesiLiveId: Int, details: String? = null) {

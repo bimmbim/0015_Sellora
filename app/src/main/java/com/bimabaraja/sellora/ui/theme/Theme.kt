@@ -16,11 +16,11 @@ import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
 private val DarkColorScheme = darkColorScheme(
-    primary = InkBlack,
+    primary = Primary,
     onPrimary = PureWhite,
     primaryContainer = Charcoal,
     onPrimaryContainer = SoftCloud,
-    secondary = Sale,
+    secondary = Primary,
     onSecondary = PureWhite,
     secondaryContainer = SaleDeep,
     onSecondaryContainer = PureWhite,
@@ -32,15 +32,15 @@ private val DarkColorScheme = darkColorScheme(
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = InkBlack,
+    primary = Primary,
     onPrimary = PureWhite,
     primaryContainer = SoftCloud,
     onPrimaryContainer = Charcoal,
-    secondary = Sale,
+    secondary = Primary,
     onSecondary = PureWhite,
     secondaryContainer = Hairline,
     onSecondaryContainer = SaleDeep,
-    background = LightBackground,
+    background = Background,
     surface = LightSurface,
     onSurface = LightOnSurface,
     surfaceVariant = LightSurfaceVariant,
@@ -62,7 +62,7 @@ fun SelloraTheme(
         SideEffect {
             val window = (view.context as Activity).window
             window.statusBarColor = colorScheme.background.toArgb()
-            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme
+            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkMode
         }
     }
 

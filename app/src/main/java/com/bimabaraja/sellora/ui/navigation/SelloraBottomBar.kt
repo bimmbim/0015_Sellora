@@ -70,7 +70,7 @@ fun SelloraBottomBar(
                     label = {
                         Text(
                             text = screen.title,
-                            fontSize = 11.sp,
+                            style = MaterialTheme.typography.labelSmall,
                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
                         )
                     },

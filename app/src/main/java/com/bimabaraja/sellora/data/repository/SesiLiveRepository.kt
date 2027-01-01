@@ -30,7 +30,7 @@ class SesiLiveRepository(private val apiService: ApiService) {
     private fun <T> execute(response: Response<ApiResponse<T>>, fallback: String): Resource<T> = try {
         if (response.isSuccessful) {
             val body = response.body()
-            if (body?.success == true && body.data != null) Resource.Success(body.data)
+            if (body?.success == true) @Suppress("UNCHECKED_CAST") Resource.Success(body.data as T)
             else Resource.Error(body?.message ?: fallback)
         } else Resource.Error(parseError(response), response.code())
     } catch (_: Exception) { Resource.Error("Tidak dapat terhubung ke server") }

@@ -2,6 +2,7 @@ package com.bimabaraja.sellora.data.remote
 
 import com.bimabaraja.sellora.data.remote.dto.*
 import retrofit2.Response
+import okhttp3.MultipartBody
 import retrofit2.http.*
 
 interface ApiService {
@@ -44,7 +45,7 @@ interface ApiService {
     ): Response<ApiResponse<ApiPaginatedData<ProdukDto>>>
 
     @POST("produk")
-    suspend fun createProduk(@Body request: ProdukRequest): Response<ApiResponse<ProdukDto>>
+    suspend fun createProduk(@Body request: ProdukRequest): Response<ApiResponse<Map<String, String>>>
 
     @PUT("produk/{id}")
     suspend fun updateProduk(
@@ -54,6 +55,10 @@ interface ApiService {
 
     @DELETE("produk/{id}")
     suspend fun deleteProduk(@Path("id") id: Int): Response<ApiResponse<Unit>>
+
+    @Multipart
+    @POST("produk/{id}/foto")
+    suspend fun uploadProdukFoto(@Path("id") id: Int, @Part foto: MultipartBody.Part): Response<ApiResponse<Map<String, String>>>
 
     @GET("produk/{id}")
     suspend fun getProdukById(@Path("id") id: Int): Response<ApiResponse<ProdukDto>>

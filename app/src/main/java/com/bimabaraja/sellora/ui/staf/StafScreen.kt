@@ -5,8 +5,12 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Person
@@ -24,9 +28,11 @@ import com.bimabaraja.sellora.ui.components.*
 @Composable
 fun StafScreen(
     currentUserId: Int? = null,
+    onNavigateBack: () -> Unit = {},
     viewModel: StafViewModel = viewModel(factory = StafViewModel.factory(currentUserId))
 ) {
     val state by viewModel.uiState.collectAsState()
+    RefreshOnResume { viewModel.fetchStaf(state.searchQuery) }
     var stafToDelete by remember { mutableStateOf<StafDto?>(null) }
 
     // Auto-hide message setelah 2,5 detik
@@ -34,15 +40,6 @@ fun StafScreen(
         if (state.message != null) {
             delay(2500)
             viewModel.clearMessage()
-        }
-    }
-
-    // Tampilkan undo snackbar jika ada
-    val undoSnackbar by state.undoSnackbar.collectAsState()
-    LaunchedEffect(undoSnackbar.showUndo) {
-        if (undoSnackbar.showUndo) {
-            delay(3000)
-            viewModel.undoSnackbar = UndoSnackbarState(showUndo = false, action = null)
         }
     }
 
@@ -58,11 +55,7 @@ fun StafScreen(
     } else {
         Scaffold(
             topBar = {
-                SellTopBar(title = "Kelola Staf", actions = {
-                    IconButton(onClick = viewModel::openCreateForm) {
-                        Icon(Icons.Default.Add, contentDescription = "Tambah Staf")
-                    }
-                })
+                SellTopBar(title = "Kelola Staf", canNavigateBack = true, onNavigateBack = onNavigateBack)
             },
             floatingActionButton = {
                 FloatingActionButton(onClick = viewModel::openCreateForm) {
@@ -70,33 +63,11 @@ fun StafScreen(
                 }
             }
         ) { padding ->
-            SnackbarHost(state = snackbarHostState, modifier = Modifier.fillMaxSize()) {
-                // Tampilkan undo snackbar setelah penghapusan staf
-                when (state.undoSnackbar.showUndo) {
-                    true -> {
-                        snackbarHostState.showSnackbar(
-                            message = "Staf berhasil dihapus",
-                            actionLabel = "Undo",
-                            actionOnClick = {
-                                viewModel.undoSnackbar = UndoSnackbarState(showUndo = false, action = null)
-                                viewModel.fetchStaf()
-                            }
-                        )
-                    }
-                }
-            }
             Column(Modifier.fillMaxSize().padding(padding)) {
                 SearchBar(
                     query = state.searchQuery,
                     onQueryChange = viewModel::onSearchQueryChange,
                     placeholder = "Cari nama atau email staf...",
-                    trailingIcon = {
-                        if (state.searchQuery.isNotEmpty()) {
-                            IconButton(onClick = { viewModel.clearSearchQuery() }) {
-                                Icon(Icons.Default.Clear, contentDescription = "Bersihkan pencarian")
-                            }
-                        }
-                    },
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                 )
                 state.message?.let {
@@ -144,29 +115,28 @@ fun StafScreen(
 
 @Composable
 private fun StafCard(staf: StafDto, onEdit: () -> Unit, onDelete: () -> Unit) {
-    // Nike: 16dp radius = AGENTS.md guideline; subtle elevasi halus
     Card(
         shape = RoundedCornerShape(16.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth()
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(12.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Default.Person,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary
-            )
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(staf.nama, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Text(staf.email, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Surface(Modifier.size(52.dp), shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
+                    Box(contentAlignment = Alignment.Center) { Text(staf.nama.take(1).uppercase(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
+                }
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(staf.nama, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 2)
+                    Text(staf.email, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                }
             }
-            IconButton(onClick = onEdit) { Icon(Icons.Default.Edit, contentDescription = "Ubah staf") }
-            IconButton(onClick = onDelete) {
-                Icon(Icons.Default.Delete, contentDescription = "Hapus staf", tint = MaterialTheme.colorScheme.error)
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(onClick = onEdit, modifier = Modifier.heightIn(min = 48.dp)) { Icon(Icons.Default.Edit, null); Spacer(Modifier.width(6.dp)); Text("Ubah") }
+                Spacer(Modifier.width(8.dp))
+                OutlinedButton(onClick = onDelete, modifier = Modifier.heightIn(min = 48.dp), colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Icon(Icons.Default.Delete, null); Spacer(Modifier.width(6.dp)); Text("Hapus") }
             }
         }
     }
@@ -189,7 +159,7 @@ private fun StafForm(
         )
     }) { padding ->
         Column(
-            modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp),
+            modifier = Modifier.fillMaxSize().padding(padding).imePadding().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             FormTextField(value = state.nama, onValueChange = onNamaChange, label = "Nama",

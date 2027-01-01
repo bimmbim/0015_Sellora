@@ -13,12 +13,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.bimabaraja.sellora.ui.components.FormTextField
 import com.bimabaraja.sellora.ui.components.PrimaryButton
-import com.bimabaraja.sellora.ui.theme.InkBlack
-import com.bimabaraja.sellora.ui.theme.PureWhite
-import com.bimabaraja.sellora.ui.theme.SoftCloud
+import com.bimabaraja.sellora.ui.theme.*
 
 @Composable
 fun LoginScreen(
@@ -32,171 +29,87 @@ fun LoginScreen(
     var emailError by remember { mutableStateOf<String?>(null) }
     var passwordError by remember { mutableStateOf<String?>(null) }
 
-    val scrollState = rememberScrollState()
-
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(SoftCloud)
-            .verticalScroll(scrollState)
+            .background(MaterialTheme.colorScheme.background)
+            .verticalScroll(rememberScrollState())
+            .imePadding()
+            .padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(240.dp)
-                .background(InkBlack),
-            contentAlignment = Alignment.Center
-        ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.padding(16.dp)
+        Spacer(Modifier.height(12.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(48.dp)
             ) {
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = PureWhite.copy(alpha = 0.15f),
-                    modifier = Modifier.size(64.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.Default.ShoppingBag,
-                            contentDescription = null,
-                            tint = PureWhite,
-                            modifier = Modifier.size(36.dp)
-                        )
-                    }
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(Icons.Default.ShoppingBag, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary)
                 }
-                Spacer(modifier = Modifier.height(12.dp))
-                Text(
-                    text = "Sellora",
-                    style = MaterialTheme.typography.headlineLarge.copy(
-                        color = PureWhite,
-                        fontWeight = FontWeight.ExtraBold,
-                        letterSpacing = 1.sp
-                    )
-                )
-                Text(
-                    text = "Kasir & Pesanan Live UMKM",
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        color = PureWhite.copy(alpha = 0.9f)
-                    )
-                )
+            }
+            Spacer(Modifier.width(12.dp))
+            Column {
+                Text("Sellora", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Text("Operasional live-selling", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
 
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Masuk ke akun", style = MaterialTheme.typography.headlineLarge)
+            Text("Kelola pesanan, stok, dan omzet dalam satu tempat.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+
         Surface(
-            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+            shape = RoundedCornerShape(16.dp),
             color = MaterialTheme.colorScheme.surface,
-            modifier = Modifier
-                .fillMaxWidth()
-                .offset(y = (-20).dp)
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            modifier = Modifier.fillMaxWidth()
         ) {
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(24.dp)
+                modifier = Modifier.padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                Text(
-                    text = "Selamat Datang Kembali",
-                    style = MaterialTheme.typography.headlineMedium.copy(
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 22.sp
-                    )
-                )
-                Text(
-                    text = "Masuk ke akun Sellora Anda",
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                )
-
                 if (!errorMessage.isNullOrEmpty()) {
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.errorContainer,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(
-                            text = errorMessage,
-                            color = MaterialTheme.colorScheme.onErrorContainer,
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.padding(12.dp)
-                        )
-                    }
+                    Text(errorMessage, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 }
-
-                Spacer(modifier = Modifier.height(24.dp))
-
                 FormTextField(
                     value = email,
-                    onValueChange = {
-                        email = it
-                        emailError = null
-                    },
+                    onValueChange = { email = it; emailError = null },
                     label = "Email",
                     placeholder = "contoh@umkm.com",
                     errorText = emailError
                 )
-
-                Spacer(modifier = Modifier.height(16.dp))
-
                 FormTextField(
                     value = password,
-                    onValueChange = {
-                        password = it
-                        passwordError = null
-                    },
+                    onValueChange = { password = it; passwordError = null },
                     label = "Password",
                     placeholder = "Masukkan password",
                     isPassword = true,
                     errorText = passwordError
                 )
-
-                Spacer(modifier = Modifier.height(28.dp))
-
                 PrimaryButton(
                     text = "Masuk",
                     isLoading = isLoading,
                     onClick = {
                         var hasError = false
-                        if (email.isBlank()) {
-                            emailError = "Email tidak boleh kosong"
-                            hasError = true
-                        }
-                        if (password.isBlank()) {
-                            passwordError = "Password tidak boleh kosong"
-                            hasError = true
-                        }
-                        if (!hasError) {
-                            onLoginClick(email, password)
-                        }
+                        if (email.isBlank()) { emailError = "Email tidak boleh kosong"; hasError = true }
+                        if (password.isBlank()) { passwordError = "Password tidak boleh kosong"; hasError = true }
+                        if (!hasError) onLoginClick(email, password)
                     }
                 )
-
-                Spacer(modifier = Modifier.height(20.dp))
-
-                Row(
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(
-                        text = "Belum punya akun Owner? ",
-                        style = MaterialTheme.typography.bodyMedium.copy(
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    )
-                    TextButton(onClick = onNavigateToRegister) {
-                        Text(
-                            text = "Daftar",
-                            style = MaterialTheme.typography.bodyMedium.copy(
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        )
-                    }
-                }
             }
         }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("Belum memiliki akun?", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            TextButton(onClick = onNavigateToRegister) { Text("Daftar") }
+        }
+        Spacer(Modifier.height(12.dp))
     }
 }

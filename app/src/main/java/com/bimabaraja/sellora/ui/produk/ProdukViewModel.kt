@@ -9,6 +9,10 @@ import com.bimabaraja.sellora.SelloraApplication
 import com.bimabaraja.sellora.data.remote.dto.ProdukDto
 import com.bimabaraja.sellora.data.repository.ProdukRepository
 import com.bimabaraja.sellora.util.Resource
+import android.content.Context
+import android.net.Uri
+import android.util.Log
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -58,6 +62,8 @@ data class ProdukFormState(
     val stok: Int = 0,
     /** Deskripsi produk (opsional) */
     val deskripsi: String = "",
+    val photoUri: String? = null,
+    val existingPhoto: String? = null,
     /** Error message jika nama produk kosong atau terlalu panjang */
     val namaError: String? = null,
     /** Error message jika kategori belum dipilih */
@@ -78,7 +84,8 @@ data class ProdukFormState(
  * Mengikuti arsitektur MVVM dengan StateFlow untuk aliran data yang terpusat.
  */
 class ProdukViewModel(
-    private val produkRepository: ProdukRepository
+    private val produkRepository: ProdukRepository,
+    private val context: Context
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ProdukUiState())
@@ -108,7 +115,8 @@ class ProdukViewModel(
                     kategoriId = produk.kategoriId,
                     harga = produk.harga,
                     stok = produk.stok,
-                    deskripsi = produk.deskripsi ?: ""
+                    deskripsi = produk.deskripsi ?: "",
+                    existingPhoto = produk.foto
                 )
             )
         }
@@ -132,6 +140,11 @@ class ProdukViewModel(
 
     fun onStokChange(stok: Int) {
         _uiState.update { it.copy(form = it.form.copy(stok = stok, stokError = null)) }
+    }
+
+    fun onPhotoSelected(uri: Uri) {
+        Log.d("SELLORA_UPLOAD", "photo selected uri=$uri")
+        _uiState.update { it.copy(form = it.form.copy(photoUri = uri.toString())) }
     }
 
     fun onDeskripsiChange(deskripsi: String) {
@@ -163,6 +176,16 @@ class ProdukViewModel(
             _uiState.update { it.copy(form = it.form.copy(isSaving = false)) }
             when (result) {
                 is Resource.Success -> {
+                    val productId: Int? = form.id ?: result.data.toString().toIntOrNull()
+                    Log.d("SELLORA_UPLOAD", "ViewModel productId=$productId formId=${form.id} create=${form.id == null} resultData=${result.data}")
+                    val uploadError = form.photoUri?.let { uri ->
+                        if (productId == null) Resource.Error("ID produk tidak ditemukan")
+                        else produkRepository.uploadPhoto(productId, context, Uri.parse(uri))
+                    }
+                    if (uploadError is Resource.Error) {
+                        _uiState.update { it.copy(form = it.form.copy(errorMessage = uploadError.message)) }
+                        return@launch
+                    }
                     _uiState.update {
                         it.copy(
                             isFormVisible = false,
@@ -231,9 +254,12 @@ class ProdukViewModel(
     fun deleteProduk(produk: ProdukDto) {
         viewModelScope.launch {
             when (val result = produkRepository.delete(produk.id)) {
-                is Resource.Success -> _uiState.update { state ->
-                    val sisa = state.items.filterNot { it.id == produk.id }
-                    state.copy(items = sisa, isEmpty = sisa.isEmpty(), message = "Produk berhasil dihapus")
+                is Resource.Success -> {
+                    fetchProduk()
+                    _uiState.update { state ->
+                        val sisa = state.items.filterNot { it.id == produk.id }
+                        state.copy(items = sisa, isEmpty = sisa.isEmpty(), message = "Produk berhasil dihapus")
+                    }
                 }
                 is Resource.Error -> _uiState.update { it.copy(message = result.message) }
                 is Resource.Loading -> {}
@@ -250,7 +276,7 @@ class ProdukViewModel(
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val application = (this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as SelloraApplication)
-                ProdukViewModel(application.container.produkRepository)
+                ProdukViewModel(application.container.produkRepository, application.applicationContext)
             }
         }
     }

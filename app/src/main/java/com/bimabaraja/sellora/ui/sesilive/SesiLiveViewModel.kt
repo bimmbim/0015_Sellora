@@ -83,8 +83,8 @@ class SesiLiveViewModel(
                     id = sesiLive.id,
                     judul = sesiLive.judul,
                     tanggal = sesiLive.tanggal,
-                    jamMulai = sesiLive.jamMulai,
-                    jamSelesai = sesiLive.jamSelesai,
+                    jamMulai = normalizeTime(sesiLive.jamMulai),
+                    jamSelesai = sesiLive.jamSelesai?.let(::normalizeTime),
                     platform = sesiLive.platform,
                     status = sesiLive.status,
                     catatan = sesiLive.catatan ?: ""
@@ -177,14 +177,16 @@ class SesiLiveViewModel(
         saveSesiLive(validated)
     }
 
+    private fun normalizeTime(value: String): String = value.trim().let { if (it.length >= 5) it.substring(0, 5) else it }
+
     private fun saveSesiLive(form: SesiLiveFormState) {
         _uiState.update { it.copy(form = it.form.copy(isSaving = true)) }
         viewModelScope.launch {
             val judul = form.judul.trim()
             val platform = form.platform.trim()
             val tanggal = form.tanggal.trim()
-            val jamMulai = form.jamMulai.trim()
-            val jamSelesai = form.jamSelesai?.trim() ?: null
+            val jamMulai = normalizeTime(form.jamMulai)
+            val jamSelesai = form.jamSelesai?.takeIf { it.isNotBlank() }?.let(::normalizeTime)
             val status = form.status.trim()
             val catatan = form.catatan.trim().ifEmpty { null }
             val result = if (form.id == null) {
@@ -223,7 +225,11 @@ class SesiLiveViewModel(
         fetchSesiLive(search = _uiState.value.searchQuery.ifBlank { null }, platform = _uiState.value.platformFilter.ifBlank { null }, status = status.ifBlank { null })
     }
 
-    fun fetchSesiLive(search: String? = null, platform: String? = null, status: String? = null) {
+    fun fetchSesiLive(
+        search: String? = _uiState.value.searchQuery.ifBlank { null },
+        platform: String? = _uiState.value.platformFilter.ifBlank { null },
+        status: String? = _uiState.value.statusFilter.ifBlank { null }
+    ) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
             val result = sesiLiveRepository.getAll(search, platform, status)
@@ -238,13 +244,16 @@ class SesiLiveViewModel(
     fun deleteSesiLive(sesiLive: SesiLiveDto) {
         viewModelScope.launch {
             when (val result = sesiLiveRepository.delete(sesiLive.id)) {
-                is Resource.Success -> _uiState.update { state ->
-                    val sisa = state.items.filterNot { it.id == sesiLive.id }
-                    state.copy(
-                        items = sisa,
-                        isEmpty = sisa.isEmpty(),
-                        message = "Sesi live berhasil dihapus"
-                    )
+                is Resource.Success -> {
+                    fetchSesiLive()
+                    _uiState.update { state ->
+                        val sisa = state.items.filterNot { it.id == sesiLive.id }
+                        state.copy(
+                            items = sisa,
+                            isEmpty = sisa.isEmpty(),
+                            message = "Sesi live berhasil dihapus"
+                        )
+                    }
                 }
                 is Resource.Error -> _uiState.update { it.copy(message = result.message) }
                 is Resource.Loading -> {}

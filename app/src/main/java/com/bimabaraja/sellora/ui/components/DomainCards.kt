@@ -1,6 +1,7 @@
 package com.bimabaraja.sellora.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -8,6 +9,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.LiveTv
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -24,6 +27,7 @@ import coil.compose.AsyncImage
 import androidx.compose.material3.CardDefaults
 import com.bimabaraja.sellora.ui.theme.Sale
 import com.bimabaraja.sellora.ui.theme.SoftCloud
+import com.bimabaraja.sellora.ui.theme.Hairline
 import com.bimabaraja.sellora.util.Formatters
 
 @Composable
@@ -256,22 +260,23 @@ fun OrderCard(
     sessionTitle: String? = null,
     onClick: () -> Unit = {},
     onQuickPaymentToggle: (() -> Unit)? = null,
+    onPaymentStatusClick: (() -> Unit)? = null,
     onQuickStatusChange: (() -> Unit)? = null,
+    onEdit: (() -> Unit)? = null,
+    onDelete: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
-    // Nike: order card flat, rounded.none, elevation 0 per DESIGN.md. Sesuai Nike "chrome minimal".
     Card(
-        shape = RoundedCornerShape(0.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         modifier = modifier
             .fillMaxWidth()
-            .clickable { onClick() }
+            .border(1.dp, Hairline, RoundedCornerShape(16.dp))
     ) {
-        // Nike: minimal padding - content touches edges
-        Column(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
             // Nike: buyer name + payment status row
             Row(
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -296,7 +301,11 @@ fun OrderCard(
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-                StatusChip(status = paymentStatus)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    StatusChip(status = paymentStatus)
+                    onEdit?.let { IconButton(onClick = it) { Icon(Icons.Default.Edit, "Ubah pesanan") } }
+                    onDelete?.let { IconButton(onClick = it) { Icon(Icons.Default.Delete, "Hapus pesanan", tint = MaterialTheme.colorScheme.error) } }
+                }
             }
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -368,22 +377,11 @@ fun OrderCard(
 
                 if (onQuickPaymentToggle != null || onQuickStatusChange != null) {
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        if (onQuickPaymentToggle != null) {
-                            // Nike: pill teks sederhana untuk aksi cepat
-                            TextButton(
-                                onClick = onQuickPaymentToggle,
-                                modifier = Modifier.padding(4.dp)
-                            ) {
-                                Text("Ubah Bayar", fontSize = 10.sp)
-                            }
+                        onQuickPaymentToggle?.let { action ->
+                            OutlinedButton(onClick = action, modifier = Modifier.weight(1f)) { Text("Ubah Bayar") }
                         }
-                        if (onQuickStatusChange != null) {
-                            TextButton(
-                                onClick = onQuickStatusChange,
-                                modifier = Modifier.padding(4.dp)
-                            ) {
-                                Text("Ubah Status", fontSize = 10.sp)
-                            }
+                        onQuickStatusChange?.let { action ->
+                            OutlinedButton(onClick = action, modifier = Modifier.weight(1f)) { Text("Ubah Status") }
                         }
                     }
                 }

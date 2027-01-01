@@ -4,10 +4,13 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -30,8 +33,11 @@ fun PesananScreen(
     userRole: String = "owner"
 ) {
     val state by viewModel.uiState.collectAsState()
+    RefreshOnResume { viewModel.fetchPesanan() }
     var pesananToDelete by remember { mutableStateOf<PesananDto?>(null) }
     var statusDialogFor by remember { mutableStateOf<PesananDto?>(null) }
+    var filterDialogVisible by remember { mutableStateOf(false) }
+    var paymentDialogFor by remember { mutableStateOf<PesananDto?>(null) }
 
     LaunchedEffect(state.message) {
         if (state.message != null) {
@@ -46,6 +52,45 @@ fun PesananScreen(
             message = "Yakin ingin menghapus pesanan ${pesananToDelete?.namaPembeli}?",
             onConfirm = { pesananToDelete?.let(viewModel::deletePesanan); pesananToDelete = null },
             onDismiss = { pesananToDelete = null }
+        )
+    }
+
+    if (filterDialogVisible) {
+        AlertDialog(
+            onDismissRequest = { filterDialogVisible = false },
+            title = { Text("Filter Pesanan") },
+            text = {
+                Column {
+                    Text("Status", style = MaterialTheme.typography.labelLarge)
+                    listOf("Semua", "Baru", "Dikemas", "Dikirim", "Selesai", "Batal").forEach { option ->
+                        TextButton(onClick = { viewModel.onStatusPesananFilterChange(option.takeUnless { it == "Semua" }); filterDialogVisible = false }) { Text(option) }
+                    }
+                    Text("Pembayaran", style = MaterialTheme.typography.labelLarge)
+                    listOf("Semua", "Belum Dibayar", "Dibayar").forEach { option ->
+                        TextButton(onClick = { viewModel.onStatusPembayaranFilterChange(option.takeUnless { it == "Semua" }); filterDialogVisible = false }) { Text(option) }
+                    }
+                }
+            },
+            confirmButton = {}
+        )
+    }
+
+    if (paymentDialogFor != null) {
+        AlertDialog(
+            onDismissRequest = { paymentDialogFor = null },
+            title = { Text("Ubah Status Pembayaran", fontWeight = FontWeight.Bold) },
+            text = {
+                Column {
+                    listOf("Belum Dibayar", "Dibayar").forEach { status ->
+                        TextButton(onClick = {
+                            paymentDialogFor?.let { viewModel.onQuickPaymentChange(it, status) }
+                            paymentDialogFor = null
+                        }) { Text(status) }
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = { TextButton(onClick = { paymentDialogFor = null }) { Text("Tutup") } }
         )
     }
 
@@ -85,13 +130,7 @@ fun PesananScreen(
         )
     } else {
         Scaffold(
-            topBar = {
-                SellTopBar(title = "Pesanan", actions = {
-                    IconButton(onClick = viewModel::openCreateForm) {
-                        Icon(Icons.Default.Add, contentDescription = "Tambah Pesanan")
-                    }
-                })
-            },
+            topBar = { SellTopBar(title = "Pesanan") },
             floatingActionButton = {
                 FloatingActionButton(onClick = viewModel::openCreateForm) {
                     Icon(Icons.Default.Add, contentDescription = "Tambah Pesanan")
@@ -135,29 +174,19 @@ fun PesananScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         items(state.items, key = { it.id }) { pesanan ->
-                            Row(verticalAlignment = Alignment.Top) {
-                                OrderCard(
-                                    buyerName = pesanan.namaPembeli,
-                                    productName = pesanan.produkNama,
-                                    quantity = pesanan.jumlah,
-                                    totalPrice = pesanan.totalHarga.toDouble(),
-                                    paymentStatus = pesanan.statusPembayaran,
-                                    orderStatus = pesanan.statusPesanan,
-                                    sessionTitle = pesanan.sesiJudul,
-                                    onQuickPaymentToggle = {
-                                        val baru = if (pesanan.statusPembayaran == "Dibayar") "Belum Dibayar" else "Dibayar"
-                                        viewModel.onQuickPaymentChange(pesanan, baru)
-                                    },
-                                    onQuickStatusChange = { statusDialogFor = pesanan },
-                                    onClick = { viewModel.openEditForm(pesanan) },
-                                    modifier = Modifier.weight(1f)
-                                )
-                                if (userRole == "owner") {
-                                    IconButton(onClick = { pesananToDelete = pesanan }) {
-                                        Icon(Icons.Default.Delete, contentDescription = "Hapus pesanan", tint = MaterialTheme.colorScheme.error)
-                                    }
-                                }
-                            }
+                            PesananOrderCard(
+                                buyerName = pesanan.namaPembeli,
+                                productName = pesanan.produkNama,
+                                quantity = pesanan.jumlah,
+                                totalPrice = pesanan.totalHarga.toDouble(),
+                                paymentStatus = pesanan.statusPembayaran,
+                                orderStatus = pesanan.statusPesanan,
+                                sessionTitle = pesanan.sesiJudul,
+                                onQuickPaymentToggle = if (pesanan.statusPesanan == "Batal") null else { { paymentDialogFor = pesanan } },
+                                onQuickStatusChange = if (pesanan.statusPesanan == "Batal") null else { { statusDialogFor = pesanan } },
+                                onEdit = if (pesanan.statusPesanan == "Batal") null else { { viewModel.openEditForm(pesanan) } },
+                                onDelete = if (userRole == "owner") { { pesananToDelete = pesanan } } else null
+                            )
                         }
                     }
                 }
@@ -166,13 +195,75 @@ fun PesananScreen(
     }
 }
 
+@Composable
+private fun PesananOrderCard(
+    buyerName: String,
+    productName: String,
+    quantity: Int,
+    totalPrice: Double,
+    paymentStatus: String,
+    orderStatus: String,
+    sessionTitle: String?,
+    onQuickPaymentToggle: (() -> Unit)?,
+    onQuickStatusChange: (() -> Unit)?,
+    onEdit: (() -> Unit)?,
+    onDelete: (() -> Unit)?
+) {
+    val cancelled = orderStatus == "Batal"
+    Card(
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.Top, modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.weight(1f)) {
+                    Text("PEMBELI", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(buyerName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 2)
+                    sessionTitle?.takeIf { it.isNotBlank() }?.let {
+                        Text("Sesi: $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    onEdit?.let { IconButton(onClick = it, modifier = Modifier.size(48.dp)) { Icon(Icons.Default.Edit, "Ubah pesanan") } }
+                    onDelete?.let { IconButton(onClick = it, modifier = Modifier.size(48.dp)) { Icon(Icons.Default.Delete, "Hapus pesanan", tint = MaterialTheme.colorScheme.error) } }
+                }
+            }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.weight(1f)) {
+                    Text(productName, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 2)
+                    Text("${quantity} item", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Column(horizontalAlignment = Alignment.End) {
+                    Text("TOTAL", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(Formatters.formatRupiah(totalPrice), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                StatusChip(paymentStatus, Modifier.weight(1f))
+                StatusChip(orderStatus, Modifier.weight(1f))
+            }
+            if (!cancelled && (onQuickPaymentToggle != null || onQuickStatusChange != null)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    onQuickPaymentToggle?.let { OutlinedButton(onClick = it, modifier = Modifier.weight(1f)) { Text("Ubah Bayar", maxLines = 1) } }
+                    onQuickStatusChange?.let { OutlinedButton(onClick = it, modifier = Modifier.weight(1f)) { Text("Ubah Status", maxLines = 1) } }
+                }
+            }
+        }
+    }
+}
+
+private data class DropdownOption(val id: String, val label: String)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun LabeledDropdown(
     label: String,
-    options: List<String>,
-    selected: String,
-    onSelect: (String) -> Unit,
+    options: List<DropdownOption>,
+    selectedId: String?,
+    onSelect: (DropdownOption) -> Unit,
     enabled: Boolean = true,
     placeholder: String = "Pilih $label"
 ) {
@@ -182,7 +273,7 @@ private fun LabeledDropdown(
         onExpandedChange = { if (enabled) expanded = it }
     ) {
         OutlinedTextField(
-            value = selected,
+            value = options.firstOrNull { it.id == selectedId }?.label ?: "",
             onValueChange = {},
             readOnly = true,
             enabled = enabled,
@@ -195,7 +286,7 @@ private fun LabeledDropdown(
         ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             options.forEach { option ->
                 DropdownMenuItem(
-                    text = { Text(option) },
+                    text = { Text(option.label) },
                     onClick = { onSelect(option); expanded = false }
                 )
             }
@@ -230,16 +321,16 @@ private fun PesananForm(
         }
     ) { padding ->
         Column(
-            Modifier.fillMaxSize().padding(padding).padding(16.dp),
+            Modifier.fillMaxSize().padding(padding).imePadding().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             val sesiTerpilih = sesiList.find { it.id == state.sesiLiveId }
             LabeledDropdown(
                 label = "Sesi Live",
-                options = sesiList.map { "${it.judul} (${it.tanggal})" },
-                selected = sesiTerpilih?.let { "${it.judul} (${it.tanggal})" } ?: "",
+                options = sesiList.map { DropdownOption(it.id.toString(), "${it.judul} (${it.tanggal})") },
+                selectedId = state.sesiLiveId?.toString(),
                 onSelect = { pilihan ->
-                    sesiList.find { "${it.judul} (${it.tanggal})" == pilihan }?.let(onSesiLiveChange)
+                    sesiList.find { it.id.toString() == pilihan.id }?.let(onSesiLiveChange)
                 },
                 enabled = !isEdit
             )
@@ -247,10 +338,10 @@ private fun PesananForm(
             val produkTerpilih = produkList.find { it.id == state.produkId } ?: state.produk
             LabeledDropdown(
                 label = "Produk",
-                options = produkList.map { it.nama },
-                selected = produkTerpilih?.nama ?: "",
+                options = produkList.map { DropdownOption(it.id.toString(), it.nama) },
+                selectedId = state.produkId?.toString(),
                 onSelect = { pilihan ->
-                    produkList.find { it.nama == pilihan }?.let(onProdukChange)
+                    produkList.find { it.id.toString() == pilihan.id }?.let(onProdukChange)
                 },
                 enabled = !isEdit
             )
@@ -289,15 +380,15 @@ private fun PesananForm(
             if (isEdit) {
                 LabeledDropdown(
                     label = "Status Pembayaran",
-                    options = listOf("Belum Dibayar", "Dibayar"),
-                    selected = state.statusPembayaran,
-                    onSelect = onStatusPembayaranChange
+                    options = listOf("Belum Dibayar", "Dibayar").map { DropdownOption(it, it) },
+                    selectedId = state.statusPembayaran,
+                    onSelect = { onStatusPembayaranChange(it.id) }
                 )
                 LabeledDropdown(
                     label = "Status Pesanan",
-                    options = listOf("Baru", "Dikemas", "Dikirim", "Selesai", "Batal"),
-                    selected = state.statusPesanan,
-                    onSelect = onStatusPesananChange
+                    options = listOf("Baru", "Dikemas", "Dikirim", "Selesai", "Batal").map { DropdownOption(it, it) },
+                    selectedId = state.statusPesanan,
+                    onSelect = { onStatusPesananChange(it.id) }
                 )
             }
 
@@ -315,3 +406,12 @@ private fun PesananForm(
         }
     }
 }
+
+
+
+
+
+
+
+
+

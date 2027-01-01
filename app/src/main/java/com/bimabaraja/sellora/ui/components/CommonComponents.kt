@@ -73,7 +73,7 @@ fun SearchBar(
     modifier: Modifier = Modifier
 ) {
     var showClear by remember { mutableStateOf(query.isNotEmpty()) }
-    LaunchedEffectUnit(Unit) {
+    LaunchedEffect(Unit) {
         showClear = query.isNotEmpty()
     }
     OutlinedTextField(
@@ -97,7 +97,7 @@ fun SearchBar(
             }
         },
         singleLine = true,
-        shape = RoundedCornerShape(24.dp),     // rounded.md = 24px per DESIGN.md search-pill
+        shape = RoundedCornerShape(12.dp),     // rounded.md = 24px per DESIGN.md search-pill
         colors = OutlinedTextFieldDefaults.colors(
             focusedBorderColor = MaterialTheme.colorScheme.primary,
             unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
@@ -127,7 +127,7 @@ fun FilterChipRow(
                 selected = (option == selectedOption),
                 onClick = { onOptionSelected(option) },
                 label = { Text(option) },
-                shape = RoundedCornerShape(9999.dp),  // rounded.full = pill per DESIGN.md
+                shape = RoundedCornerShape(10.dp),  // rounded.full = pill per DESIGN.md
                 // Use default FILTER CHIP colors with custom selection
                 colors = FilterChipDefaults.filterChipColors(
                     selectedContainerColor = Color(0xFF111111),
@@ -184,7 +184,7 @@ fun PrimaryButton(
     Button(
         onClick = onClick,
         enabled = enabled && !isLoading,
-        shape = RoundedCornerShape(30.dp),     // rounded.lg = 30px pill
+        shape = RoundedCornerShape(12.dp),     // rounded.lg = 30px pill
         colors = ButtonDefaults.buttonColors(
             containerColor = containerColor,
             disabledContainerColor = containerColor.copy(alpha = 0.3f)
@@ -247,7 +247,7 @@ fun FormTextField(
             singleLine = singleLine,
             maxLines = maxLines,
             keyboardOptions = keyboardOptions,
-            shape = RoundedCornerShape(24.dp),     // rounded.md = 24px per DESIGN.md filter input
+            shape = RoundedCornerShape(12.dp),     // rounded.md = 24px per DESIGN.md filter input
             visualTransformation = if (isPassword && !passwordVisible) PasswordVisualTransformation() else VisualTransformation.None,
             trailingIcon = {
                 if (isPassword) {

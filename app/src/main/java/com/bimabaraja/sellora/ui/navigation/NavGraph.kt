@@ -80,20 +80,7 @@ fun NavGraph(
             NavHost(
                 navController = navController,
                 startDestination = if (authUiState.isLoggedIn) Screen.Produk.route else Screen.Login.route,
-                modifier = Modifier.padding(innerPadding),
-                deepLinks = listOf(
-                    NavDeepLinkBuilder("sellora://produk").build(),
-                    NavDeepLinkBuilder("sellora://sesi_live").build(),
-                    NavDeepLinkBuilder("sellora://pesanan").build(),
-                    NavDeepLinkBuilder("sellora://rekap").buildIf { userRole == UserRole.OWNER }.build(),
-                    NavDeepLinkBuilder("sellora://staf").buildIf { userRole == UserRole.OWNER }.build(),
-                    NavDeepLinkBuilder("sellora://kategori").build(),
-                    NavDeepLinkBuilder("sellora://profil").build(),
-                    NavDeepLinkBuilder("sellora://file_rekap_detail/{fileName}").build(),
-                    NavDeepLinkBuilder("sellora://produk_detail/{id}").build(),
-                    NavDeepLinkBuilder("sellora://sesi_live_detail/{id}").build(),
-                    NavDeepLinkBuilder("sellora://pesanan_detail/{id}").build()
-                )
+                modifier = Modifier.padding(innerPadding)
             ) {
                 composable(Screen.Login.route) {
                     LoginScreen(
@@ -157,7 +144,7 @@ fun NavGraph(
 
                 composable(Screen.Staf.route) {
                     if (userRole == UserRole.OWNER) {
-                        StafScreen(currentUserId = authUiState.currentUser?.id)
+                        StafScreen(currentUserId = authUiState.currentUser?.id, onNavigateBack = { navController.popBackStack() })
                     } else {
                         LaunchedEffect(Unit) {
                             navController.navigate(Screen.Produk.route) { popUpTo(Screen.Staf.route) { inclusive = true } }
@@ -168,7 +155,7 @@ fun NavGraph(
 
                 composable(Screen.FileRekap.route) {
                     if (userRole == UserRole.OWNER) {
-                        FileRekapScreen()
+                        FileRekapScreen(onNavigateBack = { navController.popBackStack() })
                     } else {
                         LaunchedEffect(Unit) {
                             navController.navigate(Screen.Produk.route) { popUpTo(Screen.FileRekap.route) { inclusive = true } }
@@ -178,7 +165,7 @@ fun NavGraph(
                 }
 
                 composable(Screen.Kategori.route) {
-                    KategoriScreen()
+                    KategoriScreen(onNavigateBack = { navController.popBackStack() })
                 }
 
                 composable(Screen.Profil.route) {

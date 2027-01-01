@@ -23,6 +23,7 @@ fun SesiLiveScreen(
     viewModel: SesiLiveViewModel = viewModel(factory = SesiLiveViewModel.Factory)
 ) {
     val state by viewModel.uiState.collectAsState()
+    RefreshOnResume { viewModel.fetchSesiLive() }
     val localContext = LocalContext.current
     var sesiToDelete by remember { mutableStateOf<SesiLiveDto?>(null) }
 
@@ -49,13 +50,7 @@ fun SesiLiveScreen(
     } else {
         Scaffold(
             topBar = {
-                SellTopBar(title = "Sesi Live", actions = {
-                    if (userRole == "owner") {
-                        IconButton(onClick = viewModel::openCreateForm) {
-                            Icon(Icons.Default.Add, contentDescription = "Tambah Sesi Live")
-                        }
-                    }
-                })
+                SellTopBar(title = "Sesi Live")
             },
             floatingActionButton = {
                 if (userRole == "owner") {
@@ -113,16 +108,9 @@ fun SesiLiveScreen(
                                 userRole = userRole,
                                 onClick = { onNavigateToDetail(sesiLive.id) },
                                 onEdit = { viewModel.openEditForm(sesiLive) },
-                                onDelete = { sesiToDelete = sesiLive }
-                            )
-                            if (userRole == "owner") {
-                                IconButton(onClick = { viewModel.exportRekap(localContext, sesiLive) }) {
-                                    Icon(
-                                        imageVector = Icons.Default.Download,
-                                        contentDescription = "Ekspor Rekap"
-                                    )
-                                }
-                            }
+                                onDelete = { sesiToDelete = sesiLive },
+                                 onExport = { viewModel.exportRekap(localContext, sesiLive) }
+                             )
                         }
                     }
                 }

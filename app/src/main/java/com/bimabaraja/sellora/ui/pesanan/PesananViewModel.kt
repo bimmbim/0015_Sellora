@@ -227,17 +227,24 @@ class PesananViewModel(
 
     /** Aksi cepat: ubah status pembayaran tanpa membuka form penuh. */
     fun onQuickPaymentChange(pesanan: PesananDto, newStatus: String) {
+        if (pesanan.statusPesanan == "Batal") {
+            _uiState.update { it.copy(message = "Pesanan Batal tidak bisa diubah lagi") }
+            return
+        }
         viewModelScope.launch {
             val result = pesananRepository.update(
                 pesanan.id, pesanan.namaPembeli, pesanan.jumlah,
                 pesanan.catatan, newStatus, pesanan.statusPesanan
             )
             when (result) {
-                is Resource.Success -> _uiState.update { state ->
-                    state.copy(
-                        items = state.items.map { if (it.id == pesanan.id) it.copy(statusPembayaran = newStatus) else it },
-                        message = "Status pembayaran diperbarui"
-                    )
+                is Resource.Success -> {
+                    fetchPesanan()
+                    _uiState.update { state ->
+                        state.copy(
+                            items = state.items.map { if (it.id == pesanan.id) it.copy(statusPembayaran = newStatus) else it },
+                            message = "Status pembayaran diperbarui"
+                        )
+                    }
                 }
                 is Resource.Error -> _uiState.update { it.copy(message = result.message) }
                 is Resource.Loading -> {}
@@ -247,17 +254,24 @@ class PesananViewModel(
 
     /** Aksi cepat: ubah status pesanan tanpa membuka form penuh. */
     fun onQuickStatusChange(pesanan: PesananDto, newStatus: String) {
+        if (pesanan.statusPesanan == "Batal") {
+            _uiState.update { it.copy(message = "Pesanan Batal tidak bisa diubah lagi") }
+            return
+        }
         viewModelScope.launch {
             val result = pesananRepository.update(
                 pesanan.id, pesanan.namaPembeli, pesanan.jumlah,
                 pesanan.catatan, pesanan.statusPembayaran, newStatus
             )
             when (result) {
-                is Resource.Success -> _uiState.update { state ->
-                    state.copy(
-                        items = state.items.map { if (it.id == pesanan.id) it.copy(statusPesanan = newStatus) else it },
-                        message = "Status pesanan diperbarui"
-                    )
+                is Resource.Success -> {
+                    fetchPesanan()
+                    _uiState.update { state ->
+                        state.copy(
+                            items = state.items.map { if (it.id == pesanan.id) it.copy(statusPesanan = newStatus) else it },
+                            message = "Status pesanan diperbarui"
+                        )
+                    }
                 }
                 is Resource.Error -> _uiState.update { it.copy(message = result.message) }
                 is Resource.Loading -> {}
@@ -268,9 +282,12 @@ class PesananViewModel(
     fun deletePesanan(pesanan: PesananDto) {
         viewModelScope.launch {
             when (val result = pesananRepository.delete(pesanan.id)) {
-                is Resource.Success -> _uiState.update { state ->
-                    val sisa = state.items.filterNot { it.id == pesanan.id }
-                    state.copy(items = sisa, isEmpty = sisa.isEmpty(), message = "Pesanan berhasil dihapus")
+                is Resource.Success -> {
+                    fetchPesanan()
+                    _uiState.update { state ->
+                        val sisa = state.items.filterNot { it.id == pesanan.id }
+                        state.copy(items = sisa, isEmpty = sisa.isEmpty(), message = "Pesanan berhasil dihapus")
+                    }
                 }
                 is Resource.Error -> _uiState.update { it.copy(message = result.message) }
                 is Resource.Loading -> {}

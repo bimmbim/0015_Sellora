@@ -38,6 +38,10 @@ class FileRekapViewModel(
     }
 
     fun openFile(fileName: String) {
+        if (_uiState.value.selectedFile == fileName) {
+            _uiState.update { it.copy(selectedFile = null, fileContent = emptyList()) }
+            return
+        }
         viewModelScope.launch {
             _uiState.update { it.copy(selectedFile = fileName, isLoading = true) }
             val content = FileStorage.readRekapFile(applicationContext, fileName)

@@ -122,13 +122,16 @@ class KategoriViewModel(
     fun deleteKategori(kategori: KategoriDto) {
         viewModelScope.launch {
             when (val result = kategoriRepository.delete(kategori.id)) {
-                is Resource.Success -> _uiState.update { state ->
-                    val sisa = state.items.filterNot { it.id == kategori.id }
-                    state.copy(
+                is Resource.Success -> {
+                    fetchKategori()
+                    _uiState.update { state ->
+                        val sisa = state.items.filterNot { it.id == kategori.id }
+                        state.copy(
                         items = sisa,
                         isEmpty = sisa.isEmpty(),
                         message = "Kategori berhasil dihapus"
-                    )
+                        )
+                    }
                 }
                 is Resource.Error -> _uiState.update { it.copy(message = result.message) }
                 is Resource.Loading -> {}

@@ -31,14 +31,10 @@ class StafRepository(private val apiService: ApiService) {
         } else Resource.Error(parseError(response), response.code())
     } catch (_: Exception) { Resource.Error("Tidak dapat terhubung ke server") }
 
-    private fun parseDetailedError(body:? ApiResponse<*>): String? {
-        return body?.message ?: body?.data?.toString()
-    }
-
     private fun <T> execute(response: Response<ApiResponse<T>>, fallback: String, detailedFallback: String = fallback): Resource<T> = try {
         if (response.isSuccessful) {
             val body = response.body()
-            if (body?.success == true && body.data != null) Resource.Success(body.data)
+            if (body?.success == true) @Suppress("UNCHECKED_CAST") Resource.Success(body.data as T)
             else {
                 val detailedMsg = parseDetailedError(body)
                 Resource.Error(detailedMsg ?: body?.message ?: detailedFallback, response.code())

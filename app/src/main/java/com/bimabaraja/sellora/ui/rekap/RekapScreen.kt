@@ -38,6 +38,7 @@ fun RekapScreen(
     viewModel: RekapViewModel = viewModel(factory = RekapViewModel.Factory)
 ) {
     val state by viewModel.uiState.collectAsState()
+    RefreshOnResume { viewModel.fetchRekap() }
     val progress by animateFloatAsState(targetValue = 1f, animationSpec = tween(500))
 
     Scaffold(
@@ -69,29 +70,22 @@ fun RekapScreen(
                                 title = "Pesanan",
                                 value = "${ringkasan.jumlahPesanan}",
                                 icon = Icons.Default.ReceiptLong,
-                                containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                containerColor = MaterialTheme.colorScheme.surface,
+                                contentColor = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.weight(1f)
                             )
                             SummaryCard(
                                 title = "Sesi Live",
                                 value = "${ringkasan.jumlahSesi}",
                                 icon = Icons.Default.LiveTv,
-                                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                                containerColor = MaterialTheme.colorScheme.surface,
+                                contentColor = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.weight(1f)
                             )
                         }
                     }
                 }
 
-                item {
-                    Text(
-                        text = "Omzet per Sesi Live",
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        modifier = Modifier.padding(top = 8.dp)
-                    )
-                }
                 if (state.sesiList.isEmpty()) {
                     item {
                         Text(
@@ -101,7 +95,15 @@ fun RekapScreen(
                         )
                     }
                 } else {
-                    item { RekapGraph(sesiList = state.sesiList.take(10), progress = progress) }
+                    item {
+                        Card(shape = RoundedCornerShape(16.dp), border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+                            Column(Modifier.padding(16.dp)) {
+                                Text("Omzet per Sesi Live", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                Spacer(Modifier.height(8.dp))
+                                RekapGraph(sesiList = state.sesiList.take(10), progress = progress)
+                            }
+                        }
+                    }
                 }
 
                 item {
@@ -181,7 +183,7 @@ private fun RekapGraph(sesiList: List<RekapSesiDto>, progress: Float) {
             )
 
             val dateText = textMeasurer.measure(
-                text = sesi.tanggal,
+                text = Formatters.formatDateIndonesia(sesi.tanggal),
                 style = TextStyle(fontSize = 8.sp, color = onSurfaceVariant)
             )
             drawText(
@@ -244,3 +246,5 @@ private fun ProdukTerlarisBar(produk: ProdukTerlarisDto, maxTerjual: Int) {
         )
     }
 }
+
+
