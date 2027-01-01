@@ -1,29 +1,30 @@
 # Sellora - Aplikasi Manajemen Pesanan dan Rekap Omzet Penjual Live Selling
 
-Sellora adalah aplikasi Android native yang dirancang khusus untuk pelaku UMKM yang berjualan melalui live streaming di platform seperti TikTok dan Shopee. Aplikasi ini mempermudah pencatatan pesanan langsung dari komentar live, pemotongan stok secara otomatis, serta rekapitulasi omzet penjualan per sesi live.
+Sellora adalah aplikasi Android native untuk pelaku UMKM yang berjualan melalui live streaming di TikTok dan Shopee. Aplikasi ini dipakai untuk mencatat pesanan dari komentar live, memotong stok secara otomatis, dan merekap omzet per sesi live.
 
 ## Teknologi yang Digunakan
 
 - Bahasa Pemrograman: Kotlin
 - User Interface: Jetpack Compose & Material 3
-- Arsitektur Aplikasi: MVVM (Model-View-ViewModel) dengan StateFlow & UiState
+- Arsitektur: MVVM dengan StateFlow & UiState
 - Navigasi: Navigation Compose (Single NavHost)
-- Jaringan & API: Retrofit, Gson Converter, OkHttp Logging Interceptor
-- Penyimpanan Lokal: DataStore Preferences (Penyimpanan Token JWT)
-- Backend: REST API terpisah dengan database MySQL
+- Jaringan & API: Retrofit, Gson Converter, OkHttp
+- Penyimpanan Lokal: DataStore Preferences (token JWT), file CSV
+- Backend: REST API PHP terpisah dengan database MySQL (repository `0015_API_Sellora`)
 
 ## Progres Mingguan
 
-| Minggu | Progres | Status |
-| --- | --- | --- |
-| Week 1 - Pertemuan 1 (01 Des 2026 - 07 Des 2026) | Inisialisasi project, konfigurasi Gradle, tema Material 3 kustom, komponen UI reusable, navigasi utama, serta kerangka layar aplikasi. | Selesai |
-| Week 2 - Pertemuan 2 (08 Des 2026 - 14 Des 2026) | Integrasi jaringan Retrofit, autentikasi JWT login/register, interceptor & authenticator refresh token otomatis, TokenStore DataStore, serta layar Profil. | Selesai |
-| Week 3 - Pertemuan 3 (15 Des 2026 - 21 Des 2026) | Implementasi fitur CRUDS Kategori lengkap beserta validasi unik nama, search, dan konfirmasi hapus. Form validasi maksimal 50 karakter, server menolak jika masih dipakai produk. | Selesai |
-| Week 4 - Pertemuan 4 (22 Des 2026 - 28 Des 2026) | Implementasi fitur CRUDS Produk lengkap beserta pagination, filter kategori, dan Photo Picker. Daftar 20 per halaman infinite scroll, validasi harga > 0 dan stok >= 0, unggah foto setelah simpan produk. | Selesai |
-| Week 5 - Pertemuan 5 (29 Des 2026 - 04 Jan 2027) | Implementasi fitur CRUDS Sesi Live lengkap dengan validasi tanggal/jam, filter platform & status. | Selesai |
-| Week 6 - Pertemuan 6 (05 Jan 2027 - 11 Jan 2027) | Implementasi fitur CRUDS Pesanan lengkap dengan validasi stok, aksi cepat status pembayaran & pesanan, pagination, filter, dan ekspor. | Selesai |
-| Week 7 - Pertemuan 7 (12 Jan 2027 - 18 Jan 2027) | Implementasi fitur CRUDS Staf (khusus Owner), Rekap Omzet dengan grafik Canvas + animasi dan produk terlaris, serta fitur File Lokal (ekspor CSV dari sesi live dan layar File Rekap untuk pratinjau file). | Selesai |
-| Week 8 - Pertemuan 8 (19 Jan 2027 - 25 Jan 2027) | Polishing UI: konsistensi komponen, perapian kode, perbaikan detail, dan pembaruan dokumentasi. | Selesai |
+| Minggu | Tanggal Commit | Progres | Status |
+| --- | --- | --- | --- |
+| Week 1 | 22 Nov 2026 | Konfigurasi Git, Gradle, dan modul aplikasi; kelas Application dan konstanta; palet warna, tipografi, dan tema; utilitas format Rupiah dan tanggal; komponen UI dasar dan kartu domain; rute navigasi, bottom bar, dan kerangka layar. | Selesai |
+| Week 2 | 22 Nov 2026 | DataStore untuk token JWT; DTO dan ApiService Retrofit; interceptor dan authenticator refresh token; repository autentikasi dan kontainer dependensi; ViewModel dan layar autentikasi; integrasi navigasi; dokumentasi README. | Selesai |
+| Week 3 | 4 Des 2026 | CRUDS Kategori dengan validasi nama unik, pencarian, konfirmasi hapus, dan penolakan hapus jika masih dipakai produk. | Selesai |
+| Week 4 | 4 Des 2026 | CRUDS Produk dengan pagination, filter kategori, Photo Picker, dan validasi harga serta stok; perbaikan ViewModel dan otorisasi peran; update README. | Selesai |
+| Week 5 | 16 Des 2026 | Endpoint detail, repository, dan wiring Sesi Live; validasi form dan layar CRUDS Sesi Live. | Selesai |
+| Week 6 | 16 Des 2026 | DTO, repository, dan wiring Pesanan; ViewModel dengan validasi stok dan aksi cepat status; form edit, dropdown status, dan navigasi peran. | Selesai |
+| Week 7 | 30 Des 2026 | Finalisasi awal aplikasi; clear search dan filter Staf; optimasi SearchBar; validasi dan pesan error StafRepository; tema gelap; deep link navigasi. | Selesai |
+| Week 8 | 30 Des 2026 | Log aktivitas pengguna; perbaikan UI detail produk; konfirmasi hapus dengan undo snackbar; update README; refactoring dan dokumentasi KDoc. | Selesai |
+| Final | 1 Jan 2027 | Perbaikan error build dan bug CRUD, upload foto produk, ubah status pembayaran, dan redesign UI. | Selesai |
 
 ## Status Fitur Aplikasi
 
@@ -35,67 +36,24 @@ Sellora adalah aplikasi Android native yang dirancang khusus untuk pelaku UMKM y
 | Sesi Live | Selesai |
 | Pesanan | Selesai |
 | Staf | Selesai |
-| Rekap omzet | Selesai |
+| Rekap Omzet | Selesai |
 | File lokal (foto dan ekspor CSV) | Selesai |
 
-## Desain Antarmuka (UI/UX)
+## Hak Akses
 
-Proyek ini menerapkan prinsip-desain **Nike Design System** dengan tetap menghormati pedoman project (AGENTS.md & SRS):
+- **Owner**: akses penuh.
+- **Staf**: melihat produk dan sesi live; mencatat, melihat, dan mengubah pesanan. Staf tidak dapat menghapus pesanan.
 
-- **Palet Warna**: Warna wajib project (ungu-indigo #5B3DF5 + koral #FF6B6B) tetap dijaga, namun ditambah teknik Nike: contrast ekstrem hitam-putih-abu-soft (#111111, #ffffff, #f5f5f5) untuk elemen CTA dan latar
-- **Radius Kartu**: `rounded.none` (0px) untuk semua card - filosofi Nike: "chrome minimal", hanya fotografi yang punya ekspresi
-- **Elevation**: Semua card tanpa shadow (elevation 0dp) - kartu berdatar lintas, kedalaman hanya dari kontras fotografi
-- **Tipografi**: Hierarki Nike: display headline (40px) → heading (32/24/16px) → body (16px) → caption (12/10px), semuanya letter-spacing 0 seperti Futura ND & Helvetica Now
-- **Pill Button**: height 48px, radius 30px (rounded.lg), container warna InkBlack (#111111), efek tap collapse (scale 0.5 opacity 0.5) saat ditekan
-- **Spacing Grid**: Sistem 8px base - product card metadata 8px antar row, section spacing 48px vertikal rhythm
-- **Component Refinements**: ProductCard full-bleed image, StatusChip warna status, HorizontalDivider 1px hairline outlineVariant
+## Desain Antarmuka
 
-**Philosophy**: Nike motto "photography speaks, the chrome doesn't" diadaptikan: desemen visual fokus pada data/photography, komponen UI berperan sekadar sebagai frame netral.
+- Warna utama indigo, latar putih hangat, permukaan kartu putih.
+- Tata letak tiap layar disesuaikan dengan isinya.
+- Nilai uang ditampilkan dalam format Rupiah.
 
 ## Cara Menjalankan Aplikasi
 
-1. Buka project di Android Studio.
-2. Pastikan Android SDK sudah terinstal di komputer Anda.
-3. Konfigurasi alamat Base URL API pada file `util/Constants.kt` (default `http://10.0.2.2/0015_API_Sellora/api/` untuk Emulator Android).
-4. Pastikan layanan backend REST API Sellora sudah berjalan di port 3000 (Apache + MySQL).
-5. Jalankan aplikasi pada Emulator Android atau perangkat fisik melalui tombol Run di Android Studio.
-
-## Uji API dengan curl
-
-Berikut adalah perintah uji API dan hasil nyata:
-
-- Register owner:
-  ```bash
-  curl -X POST http://localhost/0015_API_Sellora/api/auth/register -d 'nama=ZZTEST+Owner&email=ztest%40contoh.com&password=password123&password_confirmation=password123'
-  ```
-  Response: HTTP 201, `"Registrasi berhasil"`
-
-- Login owner:
-  ```bash
-  curl -X POST http://localhost/0015_API_Sellora/api/auth/login -d 'email=ztest%40contoh.com&password=password123'
-  ```
-  Response: HTTP 200, `"Login berhasil"`, beserta access_token dan refresh_token
-
-- Daftar produk (dengan token):
-  ```bash
-  curl -GET "http://localhost/0015_API_Sellora/api/produk?page=1" -H "Authorization: Bearer <token>"
-  ```
-  Response: HTTP 200, `{"success":true,"message":"Berhasil","data":{"items":[],"page":1,"total_pages":1}}`
-
-- Create produk:
-  ```bash
-  curl -X POST http://localhost/0015_API_Sellora/api/produk -H "Authorization: Bearer <token>" -d 'nama=Produk+Test&harga=5000&stok=10&kategori_id=1'
-  ```
-  Response: HTTP 201, `"Produk berhasil ditambahkan"`
-
-- Validasi stok:
-  ```bash
-  curl -X POST http://localhost/0015_API_Sellora/api/pesanan -H "Authorization: Bearer <token>" -d 'sesi_live_id=1&produk_id=1&nama_pembeli=Test&jumlah=20'
-  ```
-  Response: HTTP 400, `"Stok tidak cukup (tersisa 7)"`
-
-- Role-based access: Staf hanya bisa melihat Produk, Live, Pesanan, dan Profil. Owner memiliki akses penuh. HTTP 403 ditampilkan sebagai "Anda tidak memiliki akses".
-
----
-
-*Catatan: Status fitur "Belum" berarti fitur sebagian atau seluruhnya masih dalam tahap pengembangan atau fitur terkendali di API backend (seperti endpoint Sesi Live yang sedang mengembalikan HTTP 500). Semua fitur akan segera segera sepenuhnya diuji dan diperbaiki.*
+1. Jalankan Apache dan MySQL (misalnya lewat Laragon).
+2. Letakkan API di `C:\laragon\www\0015_API_Sellora` dan siapkan database `sellora`.
+3. Buka project di Android Studio.
+4. Periksa Base URL di `util/Constants.kt` (default emulator: `http://10.0.2.2/0015_API_Sellora/api/`). Untuk HP fisik, ganti `10.0.2.2` dengan IP komputer.
+5. Jalankan lewat tombol Run.
